@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@theme {
+  --color-brand: #ED101B;
+  --color-brand-hover: #C8101A;
+  --color-ink: #101014;
+  --color-surface: #19191D;
+  --color-paper: #F5F5F6;
+  --color-line: #E5E5E7;
+  --color-muted: #686872;
+  --font-sans: "Inter", "Noto Sans Sinhala", system-ui, sans-serif;
+}
+body { font-family: var(--font-sans); color: var(--color-ink); background: #fff; }
