@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Container, EmptyState, PageHeader } from "../components/Section";
 import { GRADES } from "@ag/shared";
 import { formatLkr } from "../lib/config";
 import ClassCover from "../components/ClassCover";
+import ClassAccessBadge from "../components/ClassAccessBadge";
+import { useClassAccess } from "../lib/classAccess";
 
 type ClassItem = {
   id: string; name: string; grade: string; mode: "physical" | "online";
@@ -14,6 +17,7 @@ export default function Classes() {
   const [error, setError] = useState(false);
   const [grade, setGrade] = useState("all");
   const [mode, setMode] = useState("all");
+  const { access, isStudent } = useClassAccess();
 
   useEffect(() => {
     fetch("/api/classes")
@@ -42,15 +46,17 @@ export default function Classes() {
         {items && !error && shown.length === 0 && <EmptyState title="No classes published yet" text="Check back soon." />}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((c) => (
-            <article key={c.id} className="overflow-hidden rounded-xl border border-line">
-              <ClassCover src={c.imageUrl} alt={c.courseTitle} />
+            <Link key={c.id} to={`/classes/${c.id}`} className="block overflow-hidden rounded-xl border border-line transition hover:border-brand hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand" aria-label={`View details: ${c.courseTitle} — ${c.name}`}>
+              <ClassCover src={c.imageUrl} alt="" />
               <div className="p-5">
               <p className="text-xs font-semibold uppercase text-brand">{c.grade} · {c.mode}</p>
               <h2 className="mt-1 text-lg font-bold">{c.courseTitle}</h2>
               <p className="text-sm text-muted">{c.name}{c.location ? ` — ${c.location}` : ""}</p>
               <p className="mt-4 text-xl font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-sm font-normal text-muted"> / month</span></p>
+              {isStudent && <div className="mt-3"><ClassAccessBadge access={access.get(c.id)} /></div>}
+              <p className="mt-3 text-sm font-semibold text-brand">View details →</p>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       </Container>

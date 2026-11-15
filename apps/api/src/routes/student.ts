@@ -6,6 +6,7 @@ import type { AppEnv } from "../env";
 import { requireAuth } from "../middleware/auth";
 import { createDb, schema } from "../db/client";
 import { validateSlip } from "../services/uploads";
+import { computeClassAccess } from "../services/classStatus";
 
 const { studentProfiles, enrollments, paymentSubmissions: pay, batches, courses, recordings, videoEntitlements } = schema;
 
@@ -174,5 +175,27 @@ studentRoutes.get("/classes/:batchId/zoom", async (c) => {
     if (!row) return c.json({ error: "not_enrolled" }, 403);
     if (row.mode !== "online" || !row.url) return c.json({ error: "no_zoom_link" }, 404);
     return c.json({ joinUrl: row.url, passcode: row.passcode });
+  } finally { c.executionCtx.waitUntil(close()); }
+});
+
+/**
+ * For every class the student has interacted with: paid/active, upcoming, pending approval,
+ * rejected (with the admin's reason) or expired. Classes not listed = not enrolled.
+ */
+studentRoutes.get("/class-status", async (c) => {
+  const userId = c.get("user").id;
+  const { db, close } = createDb(c.env.DATABASE_URL);
+  try {
+    const enr = await db
+      .select({ batchId: enrollments.batchId, billingMonth: enrollments.billingMonth, startsAt: enrollments.startsAt, expiresAt: enrollments.expiresAt })
+      .from(enrollments).where(eq(enrollments.studentId, userId));
+    const pays = await db
+      .select({
+        batchId: pay.batchId, billingMonth: pay.billingMonth, status: pay.status, createdAt: pay.createdAt,
+        reason: sql<string | null>`(select r.reason from payment_reviews r where r.payment_id = ${pay.id} order by r.created_at desc limit 1)`,
+      })
+      .from(pay).where(and(eq(pay.studentId, userId), eq(pay.type, "monthly")));
+    const data = computeClassAccess(enr, pays.filter((p): p is typeof p & { batchId: string } => p.batchId !== null));
+    return c.json({ data });
   } finally { c.executionCtx.waitUntil(close()); }
 });

@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { AppEnv } from "../env";
 import { createDb, schema } from "../db/client";
@@ -46,4 +46,33 @@ publicRoutes.post("/contact", async (c) => {
   } finally {
     c.executionCtx.waitUntil(close());
   }
+});
+
+publicRoutes.get("/classes/:id", async (c) => {
+  const id = z.string().uuid().safeParse(c.req.param("id"));
+  if (!id.success) return c.json({ error: "not_found" }, 404);
+  const { db, close } = createDb(c.env.DATABASE_URL);
+  try {
+    // Zoom details are deliberately NOT selected here.
+    const [row] = await db
+      .select({
+        id: schema.batches.id, name: schema.batches.name, grade: schema.batches.grade, mode: schema.batches.mode,
+        location: schema.batches.location, monthlyFeeMinor: schema.batches.monthlyFeeMinor, capacity: schema.batches.capacity,
+        courseTitle: schema.courses.title, courseDescription: schema.courses.description, imageKey: schema.courses.imageKey,
+      })
+      .from(schema.batches)
+      .innerJoin(schema.courses, eq(schema.courses.id, schema.batches.courseId))
+      .where(and(eq(schema.batches.id, id.data), eq(schema.batches.published, true)));
+    if (!row) return c.json({ error: "not_found" }, 404);
+    const slots = await db
+      .select({ weekday: schema.classSchedules.weekday, startTime: schema.classSchedules.startTime, endTime: schema.classSchedules.endTime })
+      .from(schema.classSchedules).where(eq(schema.classSchedules.batchId, id.data));
+    const { imageKey, ...rest } = row;
+    c.header("Cache-Control", "public, max-age=60, s-maxage=300");
+    return c.json({
+      ...rest,
+      imageUrl: imageKey ? `/api/${imageKey}` : null,
+      schedules: slots.sort((a, b) => a.weekday - b.weekday || a.startTime.localeCompare(b.startTime)),
+    });
+  } finally { c.executionCtx.waitUntil(close()); }
 });

@@ -10,6 +10,7 @@ import { AuthProvider, RequireRole } from "./lib/auth";
 
 // Route-level code splitting
 const Classes = lazy(() => import("./pages/Classes"));
+const ClassDetail = lazy(() => import("./pages/ClassDetail"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
@@ -49,6 +50,7 @@ createRoot(document.getElementById("root")!).render(
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/classes" element={<Classes />} />
+            <Route path="/classes/:id" element={<ClassDetail />} />
             <Route path="/schedule" element={<Schedule />} />
             <Route path="/results" element={<Results />} />
             <Route path="/contact" element={<Contact />} />
