@@ -5,7 +5,7 @@ import { formatLkr } from "../../lib/config";
 import ClassCover from "../../components/ClassCover";
 import { EmptyState } from "../../components/Section";
 
-type ClassItem = { id: string; name: string; examYear: number; mode: string; monthlyFeeMinor: number; courseTitle: string; imageUrl: string | null };
+type ClassItem = { id: string; name: string; grade: string; mode: string; monthlyFeeMinor: number; courseTitle: string; imageUrl: string | null };
 
 const errors: Record<string, string> = {
   already_enrolled: "You already have access for that month.",
@@ -66,7 +66,7 @@ export default function Explore() {
           <article key={c.id} className="overflow-hidden rounded-xl bg-white">
             <ClassCover src={c.imageUrl} alt={c.courseTitle} />
             <div className="p-5">
-            <p className="text-xs font-semibold uppercase text-brand">{c.mode} · {c.examYear}</p>
+            <p className="text-xs font-semibold uppercase text-brand">{c.grade} · {c.mode}</p>
             <h2 className="font-bold">{c.courseTitle} — {c.name}</h2>
             <p className="mt-2 text-xl font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-sm font-normal text-muted"> / month</span></p>
             <button onClick={() => { setSel(c); setMsg(null); }} className="mt-4 h-11 rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-hover">Enroll</button>

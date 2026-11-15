@@ -3,17 +3,17 @@ import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { GRADES } from "@ag/shared";
 import AuthShell from "./AuthShell";
 import { supabase } from "../lib/supabase";
 import GoogleButton from "../components/GoogleButton";
 
-const thisYear = new Date().getFullYear();
 const schema = z.object({
   fullName: z.string().trim().min(2, "Enter your full name").max(100),
   email: z.string().trim().email("Enter a valid email"),
   phone: z.string().trim().regex(/^(\+94|0)\d{9}$/, "Enter a Sri Lankan number, e.g. 0771234567"),
   school: z.string().trim().max(120).optional(),
-  alYear: z.coerce.number().int().min(thisYear).max(thisYear + 5),
+  grade: z.enum(GRADES, { errorMap: () => ({ message: "Select your grade" }) }),
   password: z.string().min(8, "At least 8 characters"),
   confirm: z.string(),
   consent: z.literal(true, { errorMap: () => ({ message: "Consent is required" }) }),
@@ -23,7 +23,7 @@ type Out = z.output<typeof schema>;
 
 export default function Register() {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<In, unknown, Out>({ resolver: zodResolver(schema), defaultValues: { alYear: thisYear + 1 } });
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<In, unknown, Out>({ resolver: zodResolver(schema) });
   const input = "h-12 w-full rounded-lg border border-line px-3 focus:outline-2 focus:outline-brand";
 
   const onSubmit = async (v: Out) => {
@@ -31,7 +31,7 @@ export default function Register() {
     const { error } = await supabase.auth.signUp({
       email: v.email, password: v.password,
       // Profile is created server-side from this metadata on first login (Phase 3).
-      options: { data: { full_name: v.fullName, phone: v.phone, school: v.school, al_year: v.alYear, consent_at: new Date().toISOString() } },
+      options: { data: { full_name: v.fullName, phone: v.phone, school: v.school, grade: v.grade, consent_at: new Date().toISOString() } },
     });
     setMsg(error ? { ok: false, text: "Could not create the account. Please check your details." } : { ok: true, text: "Account created. Check your email to verify, then log in." });
   };
@@ -52,7 +52,14 @@ export default function Register() {
         {field("email", "Email address", "email", { autoComplete: "email" })}
         {field("phone", "Phone number", "tel", { autoComplete: "tel" })}
         {field("school", "School (optional)")}
-        {field("alYear", "A/L examination year", "number")}
+        <div>
+          <label htmlFor="grade" className="mb-1 block text-sm font-semibold">Grade</label>
+          <select id="grade" defaultValue="" className={input} {...register("grade")}>
+            <option value="" disabled>Select your grade…</option>
+            {GRADES.map((g) => <option key={g} value={g}>{g}</option>)}
+          </select>
+          {errors.grade && <p role="alert" className="mt-1 text-sm text-brand">{errors.grade.message}</p>}
+        </div>
         {field("password", "Password", "password", { autoComplete: "new-password" })}
         {field("confirm", "Confirm password", "password", { autoComplete: "new-password" })}
         <label className="flex items-start gap-3 text-sm">

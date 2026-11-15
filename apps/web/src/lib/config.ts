@@ -4,7 +4,7 @@
  */
 export const BRAND = {
   name: "Akila Gunawardhana Mathematics",
-  tagline: "A/L Combined Mathematics",
+  tagline: "Mathematics · Grades 6 to 11",
   phone: "",
   whatsapp: "",
 } as const;

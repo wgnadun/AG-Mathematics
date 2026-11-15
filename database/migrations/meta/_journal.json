@@ -22,6 +22,34 @@
       "when": 1794769563250,
       "tag": "0002_modern_proteus",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794769935164,
+      "tag": "0003_kind_dragon_lord",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794770229392,
+      "tag": "0004_dazzling_skrulls",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794770442983,
+      "tag": "0005_worthless_starfox",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794770523676,
+      "tag": "0006_special_sandman",
+      "breakpoints": true
     }
   ]
 }

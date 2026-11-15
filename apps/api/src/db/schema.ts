@@ -25,7 +25,8 @@ export const studentProfiles = pgTable("student_profiles", {
   fullName: text("full_name").notNull(),
   phone: text("phone").notNull(),
   school: text("school"),
-  alYear: integer("al_year").notNull(),
+  /** "Grade 6" … "Grade 11". Nullable only for profiles created before grades existed. */
+  grade: text("grade"),
   consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
   createdAt: createdAt(),
 });
@@ -45,11 +46,15 @@ export const batches = pgTable("batches", {
   id: uuid("id").primaryKey().defaultRandom(),
   courseId: uuid("course_id").notNull().references(() => courses.id),
   name: text("name").notNull(),
-  examYear: integer("exam_year").notNull(),
+  /** "Grade 6" … "Grade 11" (validated by the API against GRADES). */
+  grade: text("grade").notNull(),
   mode: classModeEnum("mode").notNull(),
   location: text("location"),
   monthlyFeeMinor: integer("monthly_fee_minor").notNull(),
   capacity: integer("capacity"),
+  /** Online classes: class-level Zoom details. Server-side only; released to enrolled students by the join endpoint. */
+  zoomJoinUrl: text("zoom_join_url"),
+  zoomPasscode: text("zoom_passcode"),
   published: boolean("published").notNull().default(false),
   createdAt: createdAt(),
 }, (t) => [

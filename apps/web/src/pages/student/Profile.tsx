@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../lib/api";
 import { Avatar, useAccount } from "../../components/UserMenu";
 
-type Profile = { fullName: string; phone: string; school: string | null; alYear: number; createdAt: string };
+type Profile = { fullName: string; phone: string; school: string | null; grade: string | null; createdAt: string };
 
 export default function Profile() {
   const acc = useAccount();
@@ -14,7 +14,7 @@ export default function Profile() {
     ["Email", acc.email],
     ["Phone", p?.phone],
     ["School", p?.school ?? "—"],
-    ["A/L examination year", p ? String(p.alYear) : undefined],
+    ["Grade", p ? (p.grade ?? "Not set") : undefined],
     ["Member since", p ? new Date(p.createdAt).toLocaleDateString("en-LK", { timeZone: "Asia/Colombo" }) : undefined],
   ];
   return (

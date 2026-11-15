@@ -1,6 +1,7 @@
 import { Hono } from "hono";
-import { and, desc, eq, gt } from "drizzle-orm";
+import { and, desc, eq, gt, lte, sql } from "drizzle-orm";
 import { z } from "zod";
+import { GRADES } from "@ag/shared";
 import type { AppEnv } from "../env";
 import { requireAuth } from "../middleware/auth";
 import { createDb, schema } from "../db/client";
@@ -15,20 +16,13 @@ studentRoutes.use("*", async (c, next) => {
   await next();
 });
 
-/**
- * Built per request: in Cloudflare Workers the clock reads 1970 at module load
- * (it only advances during a request), so the year range must not be computed globally.
- */
-export function profileSchema(now = new Date()) {
-  const year = now.getFullYear();
-  return z.object({
-    fullName: z.string().trim().min(2).max(100),
-    phone: z.string().trim().regex(/^(\+94|0)\d{9}$/),
-    school: z.string().trim().max(120).optional(),
-    alYear: z.number().int().min(year).max(year + 5),
-    consent: z.literal(true),
-  });
-}
+export const profileSchema = z.object({
+  fullName: z.string().trim().min(2).max(100),
+  phone: z.string().trim().regex(/^(\+94|0)\d{9}$/),
+  school: z.string().trim().max(120).optional(),
+  grade: z.enum(GRADES),
+  consent: z.literal(true),
+});
 
 studentRoutes.get("/profile", async (c) => {
   const { db, close } = createDb(c.env.DATABASE_URL);
@@ -39,7 +33,7 @@ studentRoutes.get("/profile", async (c) => {
 });
 
 studentRoutes.put("/profile", async (c) => {
-  const parsed = profileSchema().safeParse(await c.req.json().catch(() => null));
+  const parsed = profileSchema.safeParse(await c.req.json().catch(() => null));
   if (!parsed.success) return c.json({ error: "invalid_input" }, 400);
   const { consent: _c, ...v } = parsed.data;
   const { db, close } = createDb(c.env.DATABASE_URL);
@@ -59,6 +53,7 @@ studentRoutes.get("/enrollments", async (c) => {
       .select({
         id: enrollments.id, batchId: enrollments.batchId, billingMonth: enrollments.billingMonth,
         expiresAt: enrollments.expiresAt, batchName: batches.name, courseTitle: courses.title,
+        mode: batches.mode, hasZoom: sql<boolean>`${batches.zoomJoinUrl} is not null`,
       })
       .from(enrollments)
       .innerJoin(batches, eq(batches.id, enrollments.batchId))
@@ -154,5 +149,30 @@ studentRoutes.post("/payments", async (c) => {
       if (String((e as { code?: string }).code) === "23505") return c.json({ error: "already_pending" }, 409);
       throw e;
     }
+  } finally { c.executionCtx.waitUntil(close()); }
+});
+
+/**
+ * Releases the class Zoom link only to a student with a currently valid paid enrollment
+ * for THAT batch. Anyone else gets 403 and no meeting information.
+ */
+studentRoutes.get("/classes/:batchId/zoom", async (c) => {
+  const batchId = z.string().uuid().safeParse(c.req.param("batchId"));
+  if (!batchId.success) return c.json({ error: "invalid_input" }, 400);
+  const { db, close } = createDb(c.env.DATABASE_URL);
+  try {
+    const now = new Date();
+    const [row] = await db
+      .select({ url: batches.zoomJoinUrl, passcode: batches.zoomPasscode, mode: batches.mode })
+      .from(enrollments)
+      .innerJoin(batches, eq(batches.id, enrollments.batchId))
+      .where(and(
+        eq(enrollments.studentId, c.get("user").id), eq(enrollments.batchId, batchId.data),
+        lte(enrollments.startsAt, now), gt(enrollments.expiresAt, now),
+      ))
+      .limit(1);
+    if (!row) return c.json({ error: "not_enrolled" }, 403);
+    if (row.mode !== "online" || !row.url) return c.json({ error: "no_zoom_link" }, 404);
+    return c.json({ joinUrl: row.url, passcode: row.passcode });
   } finally { c.executionCtx.waitUntil(close()); }
 });

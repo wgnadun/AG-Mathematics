@@ -4,8 +4,9 @@ import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { EmptyState } from "../../components/Section";
 import Status from "../../components/Status";
+import JoinZoom from "../../components/JoinZoom";
 
-type Enrollment = { id: string; courseTitle: string; batchName: string; billingMonth: string; expiresAt: string };
+type Enrollment = { id: string; batchId: string; mode: string; hasZoom: boolean; courseTitle: string; batchName: string; billingMonth: string; expiresAt: string };
 type Payment = { id: string; status: string };
 
 export default function Dashboard() {
@@ -32,9 +33,12 @@ export default function Dashboard() {
           <EmptyState title="You are not enrolled in any class" text="Explore classes and submit your payment slip to get started." />
         )}
         {enr?.map((e) => (
-          <div key={e.id} className="flex items-center justify-between rounded-xl bg-white p-4">
-            <div><p className="font-semibold">{e.courseTitle} — {e.batchName}</p><p className="text-sm text-muted">{e.billingMonth} · until {new Date(e.expiresAt).toLocaleDateString("en-LK", { timeZone: "Asia/Colombo" })}</p></div>
-            <Status value="active" />
+          <div key={e.id} className="rounded-xl bg-white p-4">
+            <div className="flex items-center justify-between">
+              <div><p className="font-semibold">{e.courseTitle} — {e.batchName}</p><p className="text-sm text-muted">{e.billingMonth} · until {new Date(e.expiresAt).toLocaleDateString("en-LK", { timeZone: "Asia/Colombo" })}</p></div>
+              <Status value="active" />
+            </div>
+            {e.mode === "online" && (e.hasZoom ? <JoinZoom batchId={e.batchId} /> : <p className="mt-3 text-sm text-muted">Online class · Zoom link will be added soon.</p>)}
           </div>
         ))}
       </div>

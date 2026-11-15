@@ -11,13 +11,14 @@ describe("allowedBillingMonths (Asia/Colombo)", () => {
 });
 
 describe("profileSchema", () => {
-  const body = { fullName: "Akila G", phone: "0740056634", school: "TCC", alYear: 2028, consent: true as const };
-  it("accepts a valid profile for the current year range", () => {
-    expect(profileSchema(new Date("2026-11-16")).safeParse(body).success).toBe(true);
+  const body = { fullName: "Akila G", phone: "0740056634", school: "TCC", grade: "Grade 10", consent: true as const };
+  it("accepts a valid profile", () => {
+    expect(profileSchema.safeParse(body).success).toBe(true);
   });
-  it("rejects past years, bad phones and missing consent", () => {
-    const s = profileSchema(new Date("2026-11-16"));
-    expect(s.safeParse({ ...body, alYear: 2020 }).success).toBe(false);
+  it("rejects unknown grades, bad phones and missing consent", () => {
+    const s = profileSchema;
+    expect(s.safeParse({ ...body, grade: "Grade 5" }).success).toBe(false);
+    expect(s.safeParse({ ...body, grade: "A/L" }).success).toBe(false);
     expect(s.safeParse({ ...body, phone: "123" }).success).toBe(false);
     expect(s.safeParse({ ...body, consent: false }).success).toBe(false);
   });

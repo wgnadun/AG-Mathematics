@@ -18,7 +18,7 @@ export default function Home() {
     <>
       <section className="bg-ink text-white">
         <div className="mx-auto max-w-6xl px-4 py-20 md:py-28">
-          <p className="text-sm font-semibold uppercase tracking-widest text-brand">A/L Combined Mathematics</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-brand">Mathematics · Grades 6 to 11</p>
           <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight md:text-6xl">Learn mathematics with clarity and confidence.</h1>
           <p className="mt-5 max-w-xl text-white/70">Teacher introduction and results will appear here once real details are added.</p>
           <div className="mt-8 flex flex-wrap gap-3">

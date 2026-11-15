@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Plus, Search, Trash2, X } from "lucide-react";
+import { GRADES } from "@ag/shared";
 import { api, ApiError } from "../../lib/api";
 import { EmptyState } from "../../components/Section";
 
 type Student = {
   id: string; email: string; fullName: string | null; phone: string | null;
-  school: string | null; alYear: number | null; createdAt: string; activeEnrollments: number;
+  school: string | null; grade: string | null; createdAt: string; activeEnrollments: number;
 };
 type Page = { data: Student[]; total: number; page: number; size: number };
 
@@ -13,7 +14,7 @@ const addErrors: Record<string, string> = {
   email_exists: "A user with this email already exists.",
   not_configured: "Adding users is not enabled yet: the Supabase secret key has not been set on the server.",
   weak_password: "That password is too weak. Use a longer, less common one.",
-  invalid_input: "Please check the details. Phone must be like 0771234567 and the A/L year must be valid.",
+  invalid_input: "Please check the details. Phone must be like 0771234567 and a grade (6 to 11) must be selected.",
 };
 
 export default function AdminStudents() {
@@ -66,7 +67,7 @@ export default function AdminStudents() {
             <div className="min-w-0">
               <p className="truncate font-semibold">{s.fullName ?? <span className="text-muted">Profile not completed</span>}</p>
               <p className="truncate text-sm text-muted">{s.email}{s.phone ? ` · ${s.phone}` : ""}</p>
-              <p className="text-xs text-muted">{s.alYear ? `A/L ${s.alYear}` : ""}{s.school ? ` · ${s.school}` : ""} · joined {new Date(s.createdAt).toLocaleDateString("en-LK", { timeZone: "Asia/Colombo" })}</p>
+              <p className="text-xs text-muted">{s.grade ?? "No grade"}{s.school ? ` · ${s.school}` : ""} · joined {new Date(s.createdAt).toLocaleDateString("en-LK", { timeZone: "Asia/Colombo" })}</p>
             </div>
             <div className="flex items-center gap-3">
               <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-semibold">{s.activeEnrollments} active {s.activeEnrollments === 1 ? "class" : "classes"}</span>
@@ -90,8 +91,7 @@ export default function AdminStudents() {
 }
 
 function AddStudent({ onClose, onDone }: { onClose: () => void; onDone: (m: string) => void }) {
-  const year = new Date().getFullYear();
-  const [f, setF] = useState({ fullName: "", email: "", phone: "", school: "", alYear: String(year + 1), password: "" });
+  const [f, setF] = useState({ fullName: "", email: "", phone: "", school: "", grade: "", password: "" });
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
@@ -106,7 +106,7 @@ function AddStudent({ onClose, onDone }: { onClose: () => void; onDone: (m: stri
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr(""); setBusy(true);
     try {
-      await api("/admin/students", { method: "POST", body: JSON.stringify({ ...f, school: f.school || undefined, alYear: Number(f.alYear) }) });
+      await api("/admin/students", { method: "POST", body: JSON.stringify({ ...f, school: f.school || undefined }) });
       onDone(`Student added. Share the email and password with ${f.fullName} so they can log in.`);
     } catch (x) { setErr(addErrors[(x as ApiError).code] ?? "Could not add the student."); setBusy(false); }
   };
@@ -125,7 +125,13 @@ function AddStudent({ onClose, onDone }: { onClose: () => void; onDone: (m: stri
         <div><label htmlFor="p" className={lbl}>Phone</label><input id="p" type="tel" required placeholder="0771234567" value={f.phone} onChange={set("phone")} className={inp} /></div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div><label htmlFor="s" className={lbl}>School (optional)</label><input id="s" value={f.school} onChange={set("school")} className={inp} /></div>
-          <div><label htmlFor="y" className={lbl}>A/L year</label><input id="y" type="number" required min={year} max={year + 5} value={f.alYear} onChange={set("alYear")} className={inp} /></div>
+          <div>
+            <label htmlFor="y" className={lbl}>Grade</label>
+            <select id="y" required value={f.grade} onChange={set("grade")} className={inp}>
+              <option value="" disabled>Select…</option>
+              {GRADES.map((g) => <option key={g} value={g}>{g}</option>)}
+            </select>
+          </div>
         </div>
         <div>
           <label htmlFor="pw" className={lbl}>Temporary password</label>

@@ -11,7 +11,7 @@ publicRoutes.get("/classes", async (c) => {
   try {
     const rows = await db
       .select({
-        id: schema.batches.id, name: schema.batches.name, examYear: schema.batches.examYear,
+        id: schema.batches.id, name: schema.batches.name, grade: schema.batches.grade,
         mode: schema.batches.mode, location: schema.batches.location,
         monthlyFeeMinor: schema.batches.monthlyFeeMinor,
         courseTitle: schema.courses.title, courseSlug: schema.courses.slug,

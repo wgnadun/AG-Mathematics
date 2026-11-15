@@ -7,6 +7,8 @@ import { createDb, schema } from "../db/client";
 import { reviewPayment } from "../services/payments";
 import { createAuthUser, deleteAuthUser } from "../services/supabaseAdmin";
 import { validateImage } from "../services/uploads";
+import { isZoomUrl } from "../services/zoom";
+import { GRADES } from "@ag/shared";
 
 const { paymentSubmissions: pay, studentProfiles, users, courses, batches, auditLogs, enrollments } = schema;
 
@@ -109,25 +111,127 @@ adminRoutes.post("/courses", async (c) => {
   } finally { c.executionCtx.waitUntil(close()); }
 });
 
-const batchSchema = z.object({
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const slotSchema = z.object({ weekday: z.number().int().min(0).max(6), startTime: hhmm, endTime: hhmm })
+  .refine((v) => v.endTime > v.startTime, { message: "end must be after start" });
+
+export const batchSchema = z.object({
   courseId: uuid,
   name: z.string().trim().min(2).max(120),
-  examYear: z.number().int().min(2000).max(2100),
+  grade: z.enum(GRADES),
   mode: z.enum(["physical", "online"]),
   location: z.string().trim().max(160).optional(),
   monthlyFeeMinor: z.number().int().min(0).max(100_000_000),
   capacity: z.number().int().min(1).max(10_000).optional(),
+  zoomJoinUrl: z.string().trim().max(500).optional(),
+  zoomPasscode: z.string().trim().max(50).optional(),
   published: z.boolean().default(false),
+  schedules: z.array(slotSchema).max(14).default([]),
+}).superRefine((v, ctx) => {
+  if (v.zoomJoinUrl && !isZoomUrl(v.zoomJoinUrl))
+    ctx.addIssue({ code: "custom", path: ["zoomJoinUrl"], message: "must be a https://…zoom.us link" });
+});
+
+/** Zoom details only make sense for online classes; physical classes never store them. */
+function batchValues(v: z.infer<typeof batchSchema>) {
+  const online = v.mode === "online";
+  return {
+    courseId: v.courseId, name: v.name, grade: v.grade, mode: v.mode,
+    location: online ? null : v.location || null,
+    monthlyFeeMinor: v.monthlyFeeMinor, capacity: v.capacity ?? null,
+    zoomJoinUrl: online ? v.zoomJoinUrl || null : null,
+    zoomPasscode: online ? v.zoomPasscode || null : null,
+    published: v.published,
+  };
+}
+
+adminRoutes.get("/batches", async (c) => {
+  const { db, close } = createDb(c.env.DATABASE_URL);
+  try {
+    const rows = await db
+      .select({
+        id: batches.id, courseId: batches.courseId, courseTitle: courses.title, name: batches.name,
+        grade: batches.grade, mode: batches.mode, location: batches.location,
+        monthlyFeeMinor: batches.monthlyFeeMinor, capacity: batches.capacity,
+        zoomJoinUrl: batches.zoomJoinUrl, zoomPasscode: batches.zoomPasscode, published: batches.published,
+      })
+      .from(batches).innerJoin(courses, eq(courses.id, batches.courseId))
+      .orderBy(desc(batches.createdAt)).limit(200);
+    const slots = await db.select().from(schema.classSchedules);
+    const active = await db.select({ batchId: enrollments.batchId, n: count() }).from(enrollments)
+      .where(gt(enrollments.expiresAt, new Date())).groupBy(enrollments.batchId);
+    const activeBy = new Map(active.map((r) => [r.batchId, r.n]));
+    return c.json({
+      data: rows.map((r) => ({
+        ...r,
+        activeEnrollments: activeBy.get(r.id) ?? 0,
+        schedules: slots.filter((s) => s.batchId === r.id)
+          .map(({ weekday, startTime, endTime }) => ({ weekday, startTime, endTime }))
+          .sort((x, y) => x.weekday - y.weekday || x.startTime.localeCompare(y.startTime)),
+      })),
+    });
+  } finally { c.executionCtx.waitUntil(close()); }
 });
 
 adminRoutes.post("/batches", async (c) => {
   const v = batchSchema.safeParse(await c.req.json().catch(() => null));
-  if (!v.success) return c.json({ error: "invalid_input" }, 400);
+  if (!v.success) return c.json({ error: "invalid_input", fields: v.error.issues.map((i) => i.path.join(".")) }, 400);
   const { db, close } = createDb(c.env.DATABASE_URL);
   try {
-    const [row] = await db.insert(batches).values(v.data).returning();
-    await db.insert(auditLogs).values({ actorId: c.get("user").id, action: "batch.create", entity: "batch", entityId: row.id });
-    return c.json({ data: row }, 201);
+    const [course] = await db.select({ id: courses.id }).from(courses).where(eq(courses.id, v.data.courseId));
+    if (!course) return c.json({ error: "course_not_found" }, 404);
+    const row = await db.transaction(async (tx) => {
+      const [b] = await tx.insert(batches).values(batchValues(v.data)).returning({ id: batches.id });
+      if (v.data.schedules.length) await tx.insert(schema.classSchedules).values(v.data.schedules.map((s) => ({ ...s, batchId: b.id })));
+      await tx.insert(auditLogs).values({ actorId: c.get("user").id, action: "batch.create", entity: "batch", entityId: b.id });
+      return b;
+    });
+    return c.json({ id: row.id }, 201);
+  } finally { c.executionCtx.waitUntil(close()); }
+});
+
+adminRoutes.put("/batches/:id", async (c) => {
+  const id = uuid.safeParse(c.req.param("id"));
+  const v = batchSchema.safeParse(await c.req.json().catch(() => null));
+  if (!id.success || !v.success) return c.json({ error: "invalid_input", fields: v.success ? [] : v.error.issues.map((i) => i.path.join(".")) }, 400);
+  const { db, close } = createDb(c.env.DATABASE_URL);
+  try {
+    const found = await db.transaction(async (tx) => {
+      const upd = await tx.update(batches).set(batchValues(v.data)).where(eq(batches.id, id.data)).returning({ id: batches.id });
+      if (!upd.length) return false;
+      await tx.delete(schema.classSchedules).where(eq(schema.classSchedules.batchId, id.data));
+      if (v.data.schedules.length) await tx.insert(schema.classSchedules).values(v.data.schedules.map((s) => ({ ...s, batchId: id.data })));
+      // Never log the Zoom link/passcode.
+      await tx.insert(auditLogs).values({ actorId: c.get("user").id, action: "batch.update", entity: "batch", entityId: id.data, meta: { zoomSet: !!v.data.zoomJoinUrl } });
+      return true;
+    });
+    return found ? c.json({ ok: true }) : c.json({ error: "not_found" }, 404);
+  } finally { c.executionCtx.waitUntil(close()); }
+});
+
+/**
+ * Deletes a class only if nothing depends on it. Classes with enrollments, payments,
+ * recordings or live sessions must be unpublished instead, to protect student/payment history.
+ */
+adminRoutes.delete("/batches/:id", async (c) => {
+  const id = uuid.safeParse(c.req.param("id"));
+  if (!id.success) return c.json({ error: "invalid_input" }, 400);
+  const { db, close } = createDb(c.env.DATABASE_URL);
+  try {
+    const [b] = await db.select({ id: batches.id, name: batches.name }).from(batches).where(eq(batches.id, id.data));
+    if (!b) return c.json({ error: "not_found" }, 404);
+    const counts = await Promise.all([
+      db.select({ n: count() }).from(enrollments).where(eq(enrollments.batchId, id.data)),
+      db.select({ n: count() }).from(pay).where(eq(pay.batchId, id.data)),
+      db.select({ n: count() }).from(schema.recordings).where(eq(schema.recordings.batchId, id.data)),
+      db.select({ n: count() }).from(schema.liveSessions).where(eq(schema.liveSessions.batchId, id.data)),
+    ]);
+    if (counts.some(([r]) => r.n > 0)) return c.json({ error: "has_records" }, 409);
+    await db.transaction(async (tx) => {
+      await tx.delete(batches).where(eq(batches.id, id.data)); // schedules cascade
+      await tx.insert(auditLogs).values({ actorId: c.get("user").id, action: "batch.delete", entity: "batch", entityId: id.data, meta: { name: b.name } });
+    });
+    return c.json({ ok: true });
   } finally { c.executionCtx.waitUntil(close()); }
 });
 
@@ -146,7 +250,7 @@ adminRoutes.get("/students", async (c) => {
       .select({
         id: users.id, email: users.email, createdAt: users.createdAt,
         fullName: studentProfiles.fullName, phone: studentProfiles.phone,
-        school: studentProfiles.school, alYear: studentProfiles.alYear,
+        school: studentProfiles.school, grade: studentProfiles.grade,
       })
       .from(users).leftJoin(studentProfiles, eq(studentProfiles.userId, users.id))
       .where(where).orderBy(desc(users.createdAt)).limit(size).offset((page - 1) * size);
@@ -163,15 +267,14 @@ adminRoutes.get("/students", async (c) => {
   } finally { c.executionCtx.waitUntil(close()); }
 });
 
-export function newStudentSchema(now = new Date()) {
-  const year = now.getFullYear();
+export function newStudentSchema() {
   return z.object({
     email: z.string().trim().toLowerCase().email().max(200),
     password: z.string().min(8).max(72),
     fullName: z.string().trim().min(2).max(100),
     phone: z.string().trim().regex(/^(\+94|0)\d{9}$/),
     school: z.string().trim().max(120).optional(),
-    alYear: z.number().int().min(year).max(year + 5),
+    grade: z.enum(GRADES),
   });
 }
 
@@ -195,7 +298,7 @@ adminRoutes.post("/students", async (c) => {
         await tx.insert(users).values({ id, email: v.data.email, role: "student" });
         await tx.insert(studentProfiles).values({
           userId: id, fullName: v.data.fullName, phone: v.data.phone,
-          school: v.data.school, alYear: v.data.alYear, consentAt: new Date(),
+          school: v.data.school, grade: v.data.grade, consentAt: new Date(),
         });
         await tx.insert(auditLogs).values({ actorId: c.get("user").id, action: "student.create", entity: "user", entityId: id, meta: { email: v.data.email } });
       });

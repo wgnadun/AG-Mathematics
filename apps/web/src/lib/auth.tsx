@@ -39,15 +39,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { user } = await api<{ user: Me }>("/me");
         let missing = false;
         if (user.role === "student") {
-          const { profile } = await api<{ profile: unknown }>("/student/profile");
+          const { profile } = await api<{ profile: { grade?: string | null } | null }>("/student/profile");
+          // Only students with NO profile at all are sent to the setup form.
+          // Existing students (even without a grade) go straight to the dashboard.
           if (!profile) {
             // Email sign-up carries the full profile in metadata; Google sign-up does not.
             const m = session.user.user_metadata as Record<string, unknown>;
-            if (m.full_name && m.phone && m.al_year) {
+            if (m.full_name && m.phone && m.grade) {
               try {
                 await api("/student/profile", {
                   method: "PUT",
-                  body: JSON.stringify({ fullName: m.full_name, phone: m.phone, school: m.school || undefined, alYear: Number(m.al_year), consent: true }),
+                  body: JSON.stringify({ fullName: m.full_name, phone: m.phone, school: m.school || undefined, grade: m.grade, consent: true }),
                 });
               } catch { missing = true; }
             } else missing = true;

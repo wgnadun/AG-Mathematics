@@ -9,11 +9,15 @@ if (!url) throw new Error("DATABASE_URL is not set");
 const pool = new Pool({ connectionString: url });
 
 async function remove(q) {
-  await q("delete from class_schedules where batch_id in (select b.id from batches b join courses c on c.id=b.course_id where c.slug like 'demo-%')");
+  // Never delete a demo class that real activity (enrollments/payments) points at; leave it, report it.
+  const inUse = "exists (select 1 from enrollments e where e.batch_id=b.id) or exists (select 1 from payment_submissions p where p.batch_id=b.id)";
+  const kept = await q(`select b.name from batches b join courses c on c.id=b.course_id where c.slug like 'demo-%' and (${inUse})`);
+  await q("delete from class_schedules where batch_id in (select b.id from batches b join courses c on c.id=b.course_id where c.slug like 'demo-%' and not (" + inUse + "))");
   await q("delete from live_sessions where title like '[DEMO]%'");
   await q("delete from recordings where title like '[DEMO]%'");
-  await q("delete from batches where course_id in (select id from courses where slug like 'demo-%')");
-  await q("delete from courses where slug like 'demo-%'");
+  await q("delete from batches b where b.course_id in (select id from courses where slug like 'demo-%') and not (" + inUse + ")");
+  await q("delete from courses c where c.slug like 'demo-%' and not exists (select 1 from batches b where b.course_id=c.id)");
+  if (kept.rows.length) console.log("Kept (in use by enrollments/payments):", kept.rows.map((r) => r.name).join(", "));
   await q("delete from announcements where title like '[DEMO]%'");
   await q("delete from academic_results where student_name like '[DEMO]%'");
   await q("delete from testimonials where author_name like '[DEMO]%'");
@@ -21,7 +25,7 @@ async function remove(q) {
 
 async function seed(q) {
   const courses = [
-    ["demo-combined-maths", "[DEMO] A/L Combined Mathematics", "Demo course. Replace with your real course description."],
+    ["demo-combined-maths", "[DEMO] Mathematics (Grades 6–11)", "Demo course. Replace with your real course description."],
     ["demo-revision", "[DEMO] Intensive Revision", "Demo revision course for exam preparation."],
   ];
   const courseId = {};
@@ -33,20 +37,20 @@ async function seed(q) {
     courseId[slug] = r.rows[0].id;
   }
 
-  // [course, name, examYear, mode, location, feeMinor (LKR x100)]
+  // [course, name, grade, mode, location, feeMinor (LKR x100)]
   const batches = [
-    ["demo-combined-maths", "[DEMO] 2027 Theory – Colombo", 2027, "physical", "Colombo (demo venue)", 350000],
-    ["demo-combined-maths", "[DEMO] 2027 Theory – Online", 2027, "online", null, 250000],
-    ["demo-combined-maths", "[DEMO] 2028 Theory – Online", 2028, "online", null, 250000],
-    ["demo-revision", "[DEMO] 2027 Revision – Kandy", 2027, "physical", "Kandy (demo venue)", 300000],
+    ["demo-combined-maths", "[DEMO] Grade 6 – Colombo", "Grade 6", "physical", "Colombo (demo venue)", 200000],
+    ["demo-combined-maths", "[DEMO] Grade 8 – Online", "Grade 8", "online", null, 180000],
+    ["demo-combined-maths", "[DEMO] Grade 10 – Online", "Grade 10", "online", null, 250000],
+    ["demo-revision", "[DEMO] Grade 11 – Kandy", "Grade 11", "physical", "Kandy (demo venue)", 300000],
   ];
   const batchIds = [];
-  for (const [slug, name, year, mode, location, fee] of batches) {
+  for (const [slug, name, grade, mode, location, fee] of batches) {
     const ex = await q("select id from batches where course_id=$1 and name=$2", [courseId[slug], name]);
     if (ex.rows[0]) { batchIds.push(ex.rows[0].id); continue; }
     const r = await q(
-      "insert into batches (course_id,name,exam_year,mode,location,monthly_fee_minor,published) values ($1,$2,$3,$4,$5,$6,true) returning id",
-      [courseId[slug], name, year, mode, location, fee],
+      "insert into batches (course_id,name,grade,mode,location,monthly_fee_minor,published) values ($1,$2,$3,$4,$5,$6,true) returning id",
+      [courseId[slug], name, grade, mode, location, fee],
     );
     batchIds.push(r.rows[0].id);
     // weekday: 0=Sun … 6=Sat

@@ -14,7 +14,7 @@ export default function AuthShell({ title, subtitle, children }: { title: string
           {/* Teacher photo goes here once supplied */}
           <p className="max-w-md text-3xl font-extrabold leading-tight">Every great result starts with a clear understanding.</p>
         </div>
-        <p className="text-sm text-white/50">A/L Combined Mathematics</p>
+        <p className="text-sm text-white/50">Mathematics · Grades 6 to 11</p>
       </aside>
       <section className="flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md">
