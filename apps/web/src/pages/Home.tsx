@@ -1,26 +1,42 @@
 import { Link } from "react-router-dom";
-import { BookOpen, CalendarDays, LogIn } from "lucide-react";
+import { BookOpen, CalendarDays, LogIn, ShieldCheck, Video, Wallet } from "lucide-react";
+import { Container, EmptyState } from "../components/Section";
+
+const benefits = [
+  { icon: BookOpen, title: "Structured monthly classes", text: "Enroll in a batch each month after your payment is verified." },
+  { icon: Video, title: "Live & recorded lessons", text: "Join live Zoom classes and buy individual past recordings." },
+  { icon: Wallet, title: "Simple bank-transfer payment", text: "Upload your slip; an admin verifies it before access is granted." },
+  { icon: ShieldCheck, title: "Your data, protected", text: "Private payment slips and role-based access." },
+];
 
 export default function Home() {
   return (
-    <div>
-      <header className="border-b border-line">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <span className="font-extrabold tracking-tight">AKILA GUNAWARDHANA <span className="text-brand">MATHEMATICS</span></span>
-          <Link to="/" className="inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:bg-paper"><LogIn size={16} />Student Login</Link>
-        </div>
-      </header>
+    <>
       <section className="bg-ink text-white">
         <div className="mx-auto max-w-6xl px-4 py-20 md:py-28">
           <p className="text-sm font-semibold uppercase tracking-widest text-brand">A/L Combined Mathematics</p>
           <h1 className="mt-4 max-w-2xl text-4xl font-extrabold leading-tight md:text-6xl">Learn mathematics with clarity and confidence.</h1>
-          <p className="mt-5 max-w-xl text-white/70">Placeholder copy — teacher details, results and class information will be added from the admin dashboard.</p>
+          <p className="mt-5 max-w-xl text-white/70">Teacher introduction and results will appear here once real details are added.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <button className="inline-flex items-center gap-2 rounded-lg bg-brand px-6 py-3 font-semibold hover:bg-brand-hover"><BookOpen size={18} />Explore Classes</button>
-            <button className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-6 py-3 font-semibold hover:bg-white/10"><CalendarDays size={18} />Class Schedule</button>
+            <Link to="/classes" className="inline-flex items-center gap-2 rounded-lg bg-brand px-6 py-3 font-semibold hover:bg-brand-hover"><BookOpen size={18} />Explore Classes</Link>
+            <Link to="/login" className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-6 py-3 font-semibold hover:bg-white/10"><LogIn size={18} />Student Login</Link>
+            <Link to="/schedule" className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-6 py-3 font-semibold hover:bg-white/10"><CalendarDays size={18} />Class Schedule</Link>
           </div>
         </div>
       </section>
-    </div>
+      <Container>
+        <h2 className="text-2xl font-extrabold md:text-3xl">Why learn here</h2>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {benefits.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-xl border border-line bg-paper p-5">
+              <Icon className="text-brand" />
+              <p className="mt-3 font-bold">{title}</p>
+              <p className="mt-1 text-sm text-muted">{text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-12"><EmptyState title="Verified results" text="Student results are published by the administrator. None are shown until added." /></div>
+      </Container>
+    </>
   );
 }

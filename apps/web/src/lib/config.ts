@@ -1,0 +1,13 @@
+/**
+ * PLACEHOLDER brand/contact data. Replace with real values (later: editable from
+ * the admin site_content table). Nothing here is real teacher information.
+ */
+export const BRAND = {
+  name: "Akila Gunawardhana Mathematics",
+  tagline: "A/L Combined Mathematics",
+  phone: "",
+  whatsapp: "",
+} as const;
+
+export const formatLkr = (minor: number) =>
+  new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR", maximumFractionDigits: 0 }).format(minor / 100);
