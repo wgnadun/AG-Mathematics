@@ -6,6 +6,7 @@ import { requireAdmin, requireAuth } from "../middleware/auth";
 import { createDb, schema } from "../db/client";
 import { reviewPayment } from "../services/payments";
 import { createAuthUser, deleteAuthUser } from "../services/supabaseAdmin";
+import { validateImage } from "../services/uploads";
 
 const { paymentSubmissions: pay, studentProfiles, users, courses, batches, auditLogs, enrollments } = schema;
 
@@ -87,7 +88,10 @@ const courseSchema = z.object({
 
 adminRoutes.get("/courses", async (c) => {
   const { db, close } = createDb(c.env.DATABASE_URL);
-  try { return c.json({ data: await db.select().from(courses).orderBy(desc(courses.createdAt)) }); }
+  try {
+    const rows = await db.select().from(courses).orderBy(desc(courses.createdAt));
+    return c.json({ data: rows.map(({ imageKey, ...r }) => ({ ...r, imageUrl: imageKey ? `/api/${imageKey}` : null })) });
+  }
   finally { c.executionCtx.waitUntil(close()); }
 });
 
@@ -229,5 +233,55 @@ adminRoutes.delete("/students/:id", async (c) => {
       });
     });
     return c.json({ ok: true, authAccountDeleted: auth.ok });
+  } finally { c.executionCtx.waitUntil(close()); }
+});
+
+adminRoutes.patch("/courses/:id", async (c) => {
+  const id = uuid.safeParse(c.req.param("id"));
+  const v = z.object({ published: z.boolean() }).safeParse(await c.req.json().catch(() => null));
+  if (!id.success || !v.success) return c.json({ error: "invalid_input" }, 400);
+  const { db, close } = createDb(c.env.DATABASE_URL);
+  try {
+    const [row] = await db.update(courses).set({ published: v.data.published }).where(eq(courses.id, id.data)).returning({ id: courses.id });
+    if (!row) return c.json({ error: "not_found" }, 404);
+    await db.insert(auditLogs).values({ actorId: c.get("user").id, action: v.data.published ? "course.publish" : "course.unpublish", entity: "course", entityId: id.data });
+    return c.json({ ok: true });
+  } finally { c.executionCtx.waitUntil(close()); }
+});
+
+/** multipart/form-data with an `image` file. Replaces any existing cover. */
+adminRoutes.put("/courses/:id/image", async (c) => {
+  const id = uuid.safeParse(c.req.param("id"));
+  if (!id.success) return c.json({ error: "invalid_input" }, 400);
+  if (!c.env.MEDIA) return c.json({ error: "storage_unavailable" }, 503);
+  const file = (await c.req.formData().catch(() => null))?.get("image");
+  if (!(file instanceof File)) return c.json({ error: "invalid_input" }, 400);
+  const img = await validateImage(file);
+  if (!img.ok) return c.json({ error: img.error }, 400);
+
+  const { db, close } = createDb(c.env.DATABASE_URL);
+  try {
+    const [course] = await db.select({ imageKey: courses.imageKey }).from(courses).where(eq(courses.id, id.data));
+    if (!course) return c.json({ error: "not_found" }, 404);
+    const key = `media/courses/${id.data}-${crypto.randomUUID().slice(0, 8)}.${img.ext}`;
+    await c.env.MEDIA.put(key, img.bytes, { httpMetadata: { contentType: img.mime } });
+    await db.update(courses).set({ imageKey: key }).where(eq(courses.id, id.data));
+    if (course.imageKey) await c.env.MEDIA.delete(course.imageKey);
+    await db.insert(auditLogs).values({ actorId: c.get("user").id, action: "course.image.set", entity: "course", entityId: id.data });
+    return c.json({ imageUrl: `/api/${key}` });
+  } finally { c.executionCtx.waitUntil(close()); }
+});
+
+adminRoutes.delete("/courses/:id/image", async (c) => {
+  const id = uuid.safeParse(c.req.param("id"));
+  if (!id.success) return c.json({ error: "invalid_input" }, 400);
+  const { db, close } = createDb(c.env.DATABASE_URL);
+  try {
+    const [course] = await db.select({ imageKey: courses.imageKey }).from(courses).where(eq(courses.id, id.data));
+    if (!course) return c.json({ error: "not_found" }, 404);
+    await db.update(courses).set({ imageKey: null }).where(eq(courses.id, id.data));
+    if (course.imageKey && c.env.MEDIA) await c.env.MEDIA.delete(course.imageKey);
+    await db.insert(auditLogs).values({ actorId: c.get("user").id, action: "course.image.remove", entity: "course", entityId: id.data });
+    return c.json({ ok: true });
   } finally { c.executionCtx.waitUntil(close()); }
 });

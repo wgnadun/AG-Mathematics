@@ -15,6 +15,13 @@
       "when": 1794769355166,
       "tag": "0001_polite_ultimatum",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794769563250,
+      "tag": "0002_modern_proteus",
+      "breakpoints": true
     }
   ]
 }

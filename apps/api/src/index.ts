@@ -5,6 +5,7 @@ import { requireAuth } from "./middleware/auth";
 import { publicRoutes } from "./routes/public";
 import { adminRoutes } from "./routes/admin";
 import { studentRoutes } from "./routes/student";
+import { mediaRoutes } from "./routes/media";
 
 const app = new Hono<AppEnv>();
 
@@ -13,6 +14,7 @@ app.use("*", secureHeaders());
 const api = new Hono<AppEnv>();
 api.get("/health", (c) => c.json({ ok: true }));
 api.route("/", publicRoutes);
+api.route("/", mediaRoutes);
 api.get("/me", requireAuth, (c) => {
   c.header("Cache-Control", "private, no-store");
   return c.json({ user: c.get("user") });

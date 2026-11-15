@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Container, EmptyState, PageHeader } from "../components/Section";
 import { formatLkr } from "../lib/config";
+import ClassCover from "../components/ClassCover";
 
 type ClassItem = {
   id: string; name: string; examYear: number; mode: "physical" | "online";
-  location: string | null; monthlyFeeMinor: number; courseTitle: string;
+  location: string | null; monthlyFeeMinor: number; courseTitle: string; imageUrl: string | null;
 };
 
 export default function Classes() {
@@ -41,11 +42,14 @@ export default function Classes() {
         {items && !error && shown.length === 0 && <EmptyState title="No classes published yet" text="Check back soon." />}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((c) => (
-            <article key={c.id} className="rounded-xl border border-line p-5">
+            <article key={c.id} className="overflow-hidden rounded-xl border border-line">
+              <ClassCover src={c.imageUrl} alt={c.courseTitle} />
+              <div className="p-5">
               <p className="text-xs font-semibold uppercase text-brand">{c.mode} · {c.examYear}</p>
               <h2 className="mt-1 text-lg font-bold">{c.courseTitle}</h2>
               <p className="text-sm text-muted">{c.name}{c.location ? ` — ${c.location}` : ""}</p>
               <p className="mt-4 text-xl font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-sm font-normal text-muted"> / month</span></p>
+              </div>
             </article>
           ))}
         </div>

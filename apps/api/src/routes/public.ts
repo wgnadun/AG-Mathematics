@@ -15,13 +15,14 @@ publicRoutes.get("/classes", async (c) => {
         mode: schema.batches.mode, location: schema.batches.location,
         monthlyFeeMinor: schema.batches.monthlyFeeMinor,
         courseTitle: schema.courses.title, courseSlug: schema.courses.slug,
+        imageKey: schema.courses.imageKey,
       })
       .from(schema.batches)
       .innerJoin(schema.courses, eq(schema.courses.id, schema.batches.courseId))
       .where(eq(schema.batches.published, true))
       .limit(100);
     c.header("Cache-Control", "public, max-age=60, s-maxage=300");
-    return c.json({ data: rows });
+    return c.json({ data: rows.map(({ imageKey, ...r }) => ({ ...r, imageUrl: imageKey ? `/api/${imageKey}` : null })) });
   } finally {
     c.executionCtx.waitUntil(close());
   }

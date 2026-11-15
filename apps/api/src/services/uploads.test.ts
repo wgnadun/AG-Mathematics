@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_SLIP_BYTES, sniff, validateSlip } from "./uploads";
+import { MAX_IMAGE_BYTES, MAX_SLIP_BYTES, sniff, validateImage, validateSlip } from "./uploads";
 
 const file = (bytes: number[], name = "x", size?: number) => {
   const data = new Uint8Array(size ?? bytes.length);
@@ -21,5 +21,13 @@ describe("slip validation", () => {
   it("rejects empty and oversized files", async () => {
     expect(await validateSlip(new File([], "e.png"))).toEqual({ ok: false, error: "empty" });
     expect(await validateSlip(file([0xff, 0xd8, 0xff], "big.jpg", MAX_SLIP_BYTES + 1))).toEqual({ ok: false, error: "too_large" });
+  });
+});
+
+describe("image validation (public covers)", () => {
+  it("accepts a PNG but rejects a PDF and oversize files", async () => {
+    expect((await validateImage(file([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], "a.png"))).ok).toBe(true);
+    expect(await validateImage(file([0x25, 0x50, 0x44, 0x46, 0x2d], "a.pdf"))).toEqual({ ok: false, error: "bad_type" });
+    expect(await validateImage(file([0xff, 0xd8, 0xff], "b.jpg", MAX_IMAGE_BYTES + 1))).toEqual({ ok: false, error: "too_large" });
   });
 });

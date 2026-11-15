@@ -16,3 +16,8 @@ run_worker_first = ["/api/*"]
 [[r2_buckets]]
 binding = "SLIPS"
 bucket_name = "ag-payment-slips"
+
+# Public images. Before deploying: `wrangler r2 bucket create ag-media`.
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "ag-media"

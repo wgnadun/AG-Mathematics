@@ -14,6 +14,18 @@ export function sniff(b: Uint8Array): { mime: string; ext: string } | null {
   return null;
 }
 
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+
+/** Public images: JPEG/PNG/WebP only (no PDF), max 2 MB, type from file signature. */
+export async function validateImage(file: File): Promise<SlipOk | SlipErr> {
+  if (file.size === 0) return { ok: false, error: "empty" };
+  if (file.size > MAX_IMAGE_BYTES) return { ok: false, error: "too_large" };
+  const bytes = await file.arrayBuffer();
+  const kind = sniff(new Uint8Array(bytes, 0, Math.min(16, bytes.byteLength)));
+  if (!kind || kind.mime === "application/pdf") return { ok: false, error: "bad_type" };
+  return { ok: true, ...kind, bytes };
+}
+
 export async function validateSlip(file: File): Promise<SlipOk | SlipErr> {
   if (file.size === 0) return { ok: false, error: "empty" };
   if (file.size > MAX_SLIP_BYTES) return { ok: false, error: "too_large" };

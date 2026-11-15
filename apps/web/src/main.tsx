@@ -18,6 +18,7 @@ const StudentDashboard = lazy(() => import("./pages/student/Dashboard"));
 const StudentExplore = lazy(() => import("./pages/student/Explore"));
 const StudentProfile = lazy(() => import("./pages/student/Profile"));
 const StudentPayments = lazy(() => import("./pages/student/Payments"));
+const AdminCourses = lazy(() => import("./pages/admin/Courses"));
 const AdminStudents = lazy(() => import("./pages/admin/Students"));
 const AdminPayments = lazy(() => import("./pages/admin/Payments"));
 const studentNav = [
@@ -28,6 +29,7 @@ const studentNav = [
 ];
 const adminNav = [
   { to: "/admin/students", label: "Students" },
+  { to: "/admin/courses", label: "Courses" },
   { to: "/admin/payments", label: "Payments" },
 ];
 const named = (k: "About" | "Schedule" | "Results" | "Privacy" | "Terms" | "Refunds") =>
@@ -67,6 +69,7 @@ createRoot(document.getElementById("root")!).render(
           <Route element={<RequireRole role="admin" />}>
             <Route element={<PortalLayout title="Admin" items={adminNav} />}>
               <Route path="/admin/students" element={<AdminStudents />} />
+              <Route path="/admin/courses" element={<AdminCourses />} />
               <Route path="/admin/payments" element={<AdminPayments />} />
             </Route>
           </Route>

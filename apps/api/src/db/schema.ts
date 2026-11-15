@@ -35,6 +35,8 @@ export const courses = pgTable("courses", {
   slug: text("slug").notNull().unique(),
   title: text("title").notNull(),
   description: text("description").notNull().default(""),
+  /** R2 key in the public MEDIA bucket (class cover image). */
+  imageKey: text("image_key"),
   published: boolean("published").notNull().default(false),
   createdAt: createdAt(),
 });

@@ -2,9 +2,10 @@ import { useEffect, useState, type FormEvent } from "react";
 import { X } from "lucide-react";
 import { api, ApiError } from "../../lib/api";
 import { formatLkr } from "../../lib/config";
+import ClassCover from "../../components/ClassCover";
 import { EmptyState } from "../../components/Section";
 
-type ClassItem = { id: string; name: string; examYear: number; mode: string; monthlyFeeMinor: number; courseTitle: string };
+type ClassItem = { id: string; name: string; examYear: number; mode: string; monthlyFeeMinor: number; courseTitle: string; imageUrl: string | null };
 
 const errors: Record<string, string> = {
   already_enrolled: "You already have access for that month.",
@@ -62,11 +63,14 @@ export default function Explore() {
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {items?.length === 0 && <div className="sm:col-span-2"><EmptyState title="No classes available yet" text="Check back soon." /></div>}
         {items?.map((c) => (
-          <article key={c.id} className="rounded-xl bg-white p-5">
+          <article key={c.id} className="overflow-hidden rounded-xl bg-white">
+            <ClassCover src={c.imageUrl} alt={c.courseTitle} />
+            <div className="p-5">
             <p className="text-xs font-semibold uppercase text-brand">{c.mode} · {c.examYear}</p>
             <h2 className="font-bold">{c.courseTitle} — {c.name}</h2>
             <p className="mt-2 text-xl font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-sm font-normal text-muted"> / month</span></p>
             <button onClick={() => { setSel(c); setMsg(null); }} className="mt-4 h-11 rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-hover">Enroll</button>
+            </div>
           </article>
         ))}
       </div>

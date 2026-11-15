@@ -4,6 +4,8 @@ export type Bindings = {
   /** Optional until set: enables admin add/remove of sign-in accounts. Server-side only. */
   SUPABASE_SECRET_KEY?: string;
   SLIPS?: R2Bucket;
+  /** Public images (class covers, teacher, gallery). Separate from the private SLIPS bucket. */
+  MEDIA?: R2Bucket;
   ASSETS: Fetcher;
 };
 
