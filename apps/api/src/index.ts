@@ -4,6 +4,7 @@ import type { AppEnv } from "./env";
 import { requireAuth } from "./middleware/auth";
 import { publicRoutes } from "./routes/public";
 import { adminRoutes } from "./routes/admin";
+import { studentRoutes } from "./routes/student";
 
 const app = new Hono<AppEnv>();
 
@@ -16,6 +17,7 @@ api.get("/me", requireAuth, (c) => {
   c.header("Cache-Control", "private, no-store");
   return c.json({ user: c.get("user") });
 });
+api.route("/student", studentRoutes);
 api.route("/admin", adminRoutes);
 
 app.route("/api", api);

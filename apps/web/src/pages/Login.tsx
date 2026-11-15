@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Eye, EyeOff } from "lucide-react";
 import AuthShell from "./AuthShell";
 import { supabase } from "../lib/supabase";
+import GoogleButton from "../components/GoogleButton";
 
 const schema = z.object({ email: z.string().trim().email("Enter a valid email"), password: z.string().min(1, "Enter your password") });
 type Form = z.infer<typeof schema>;
@@ -27,6 +28,7 @@ export default function Login() {
 
   return (
     <AuthShell title="Welcome back" subtitle="Log in to your student account.">
+      <GoogleButton label="Log in with Google" />
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div>
           <label htmlFor="email" className="mb-1 block text-sm font-semibold">Email</label>

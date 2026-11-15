@@ -11,6 +11,8 @@ binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
 # Secrets (wrangler secret put; never commit): DATABASE_URL, SUPABASE_URL
-# [[r2_buckets]]
-# binding = "SLIPS"
-# bucket_name = "ag-payment-slips"
+# Private bucket for payment slips. Local dev uses a simulated bucket (free).
+# Before deploying: `wrangler r2 bucket create ag-payment-slips` (needs R2 enabled on the account).
+[[r2_buckets]]
+binding = "SLIPS"
+bucket_name = "ag-payment-slips"

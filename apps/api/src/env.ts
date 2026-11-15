@@ -1,6 +1,8 @@
 export type Bindings = {
   DATABASE_URL: string;
   SUPABASE_URL: string;
+  /** Optional until set: enables admin add/remove of sign-in accounts. Server-side only. */
+  SUPABASE_SECRET_KEY?: string;
   SLIPS?: R2Bucket;
   ASSETS: Fetcher;
 };

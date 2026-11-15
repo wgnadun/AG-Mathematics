@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import AuthShell from "./AuthShell";
 import { supabase } from "../lib/supabase";
+import GoogleButton from "../components/GoogleButton";
 
 const thisYear = new Date().getFullYear();
 const schema = z.object({
@@ -45,6 +46,7 @@ export default function Register() {
 
   return (
     <AuthShell title="Create your account" subtitle="Register as a student.">
+      <GoogleButton label="Sign up with Google" />
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {field("fullName", "Full name", "text", { autoComplete: "name" })}
         {field("email", "Email address", "email", { autoComplete: "email" })}

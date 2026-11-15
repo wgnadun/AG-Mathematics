@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { LogIn, Menu, X } from "lucide-react";
 import { BRAND } from "../lib/config";
+import { useAuth } from "../lib/auth";
+import UserMenu, { useAccount } from "../components/UserMenu";
 
 const links = [
   ["/", "Home"], ["/about", "About"], ["/classes", "Classes"], ["/schedule", "Schedule"],
@@ -10,6 +12,8 @@ const links = [
 
 export default function PublicLayout() {
   const [open, setOpen] = useState(false);
+  const { session } = useAuth();
+  const acc = useAccount();
   const linkCls = ({ isActive }: { isActive: boolean }) =>
     `rounded-md px-3 py-2 text-sm font-semibold ${isActive ? "text-brand" : "text-ink hover:text-brand"}`;
   return (
@@ -19,7 +23,11 @@ export default function PublicLayout() {
           <Link to="/" className="font-extrabold tracking-tight">AKILA GUNAWARDHANA <span className="text-brand">MATHEMATICS</span></Link>
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
             {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={linkCls}>{label}</NavLink>)}
-            <Link to="/login" className="ml-2 inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover"><LogIn size={16} />Student Login</Link>
+            <div className="ml-2">
+              {session ? <UserMenu /> : (
+                <Link to="/login" className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover"><LogIn size={16} />Student Login</Link>
+              )}
+            </div>
           </nav>
           <button className="grid h-11 w-11 place-items-center md:hidden" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X /> : <Menu />}
@@ -28,7 +36,13 @@ export default function PublicLayout() {
         {open && (
           <nav className="flex flex-col border-t border-line px-4 py-2 md:hidden" aria-label="Mobile">
             {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={linkCls} onClick={() => setOpen(false)}>{label}</NavLink>)}
-            <Link to="/login" onClick={() => setOpen(false)} className="my-2 rounded-lg bg-brand px-4 py-3 text-center font-semibold text-white">Student Login</Link>
+            {session ? (
+              <>
+                <Link to={acc.home} onClick={() => setOpen(false)} className="my-1 rounded-lg bg-ink px-4 py-3 text-center font-semibold text-white">{acc.name} · Dashboard</Link>
+              </>
+            ) : (
+              <Link to="/login" onClick={() => setOpen(false)} className="my-2 rounded-lg bg-brand px-4 py-3 text-center font-semibold text-white">Student Login</Link>
+            )}
           </nav>
         )}
       </header>

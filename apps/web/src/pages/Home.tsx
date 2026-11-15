@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { BookOpen, CalendarDays, LogIn, ShieldCheck, Video, Wallet } from "lucide-react";
 import { Container, EmptyState } from "../components/Section";
+import { useAuth } from "../lib/auth";
+import { useAccount } from "../components/UserMenu";
 
 const benefits = [
   { icon: BookOpen, title: "Structured monthly classes", text: "Enroll in a batch each month after your payment is verified." },
@@ -10,6 +12,8 @@ const benefits = [
 ];
 
 export default function Home() {
+  const { session } = useAuth();
+  const acc = useAccount();
   return (
     <>
       <section className="bg-ink text-white">
@@ -19,7 +23,7 @@ export default function Home() {
           <p className="mt-5 max-w-xl text-white/70">Teacher introduction and results will appear here once real details are added.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/classes" className="inline-flex items-center gap-2 rounded-lg bg-brand px-6 py-3 font-semibold hover:bg-brand-hover"><BookOpen size={18} />Explore Classes</Link>
-            <Link to="/login" className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-6 py-3 font-semibold hover:bg-white/10"><LogIn size={18} />Student Login</Link>
+            <Link to={session ? acc.home : "/login"} className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-6 py-3 font-semibold hover:bg-white/10"><LogIn size={18} />{session ? "My Dashboard" : "Student Login"}</Link>
             <Link to="/schedule" className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-6 py-3 font-semibold hover:bg-white/10"><CalendarDays size={18} />Class Schedule</Link>
           </div>
         </div>

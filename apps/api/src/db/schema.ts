@@ -15,6 +15,8 @@ export const users = pgTable("users", {
   id: uuid("id").primaryKey(),
   email: text("email").notNull().unique(),
   role: roleEnum("role").notNull().default("student"),
+  /** Set when an admin removes the user. Row is kept (payment/audit history); access is blocked. */
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 

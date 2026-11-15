@@ -44,7 +44,11 @@ export const requireAuth: MiddlewareHandler<AppEnv> = createMiddleware<AppEnv>(a
   try {
     // First verified request creates the student row; role defaults to student.
     await db.insert(schema.users).values({ id: sub, email }).onConflictDoNothing();
-    const [row] = await db.select({ role: schema.users.role }).from(schema.users).where(eq(schema.users.id, sub));
+    const [row] = await db
+      .select({ role: schema.users.role, deletedAt: schema.users.deletedAt })
+      .from(schema.users).where(eq(schema.users.id, sub));
+    // Removed by an admin: block even if the (still unexpired) token is valid.
+    if (row?.deletedAt) return c.json({ error: "account_removed" }, 403);
     c.set("user", { id: sub, email, role: row?.role ?? "student" });
   } finally {
     c.executionCtx.waitUntil(close());
