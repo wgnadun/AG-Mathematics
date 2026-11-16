@@ -5,6 +5,7 @@ import type { AppEnv } from "../../config/env";
 import { requireAdmin, requireAuth } from "../../middleware/auth";
 import { createDb, schema } from "../../db/client";
 import { adminRecordingRoutes } from "../recordings/recordings";
+import { adminRevenueRoutes } from "../revenue/revenue";
 import { reviewPayment } from "../payments/payments";
 import { createAuthUser, deleteAuthUser } from "../../integrations/supabase/supabaseAdmin";
 import { validateImage } from "../../integrations/r2/uploads";
@@ -21,6 +22,7 @@ adminRoutes.use("*", async (c, next) => {
 });
 
 adminRoutes.route("/", adminRecordingRoutes);
+adminRoutes.route("/", adminRevenueRoutes);
 
 const uuid = z.string().uuid();
 

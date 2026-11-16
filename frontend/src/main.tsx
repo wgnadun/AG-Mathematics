@@ -23,6 +23,7 @@ const AdminClasses = lazy(() => import("./features/admin/pages/Classes"));
 const AdminCourses = lazy(() => import("./features/admin/pages/Courses"));
 const AdminStudents = lazy(() => import("./features/admin/pages/Students"));
 const AdminRecordings = lazy(() => import("./features/admin/pages/Recordings"));
+const AdminRevenue = lazy(() => import("./features/admin/pages/Revenue"));
 const Watch = lazy(() => import("./features/recordings/pages/Watch"));
 const AdminPayments = lazy(() => import("./features/admin/pages/Payments"));
 const studentNav = [
@@ -37,6 +38,7 @@ const adminNav = [
   { to: "/admin/classes", label: "Classes" },
   { to: "/admin/recordings", label: "Past lessons" },
   { to: "/admin/payments", label: "Payments" },
+  { to: "/admin/revenue", label: "Revenue" },
 ];
 const named = (k: "About" | "Schedule" | "Results" | "Privacy" | "Terms" | "Refunds") =>
   lazy(() => import("./features/public-site/pages/Simple").then((m) => ({ default: m[k] })));
@@ -81,6 +83,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/admin/courses" element={<AdminCourses />} />
               <Route path="/admin/recordings" element={<AdminRecordings />} />
               <Route path="/admin/payments" element={<AdminPayments />} />
+              <Route path="/admin/revenue" element={<AdminRevenue />} />
             </Route>
           </Route>
         </Routes>

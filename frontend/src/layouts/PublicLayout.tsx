@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { LogIn, Menu, X } from "lucide-react";
-import { BRAND } from "../app/config/config";
+import { BRAND, LOGO_SRC } from "../app/config/config";
 import { useAuth } from "../features/auth/auth";
 import UserMenu, { useAccount } from "../features/auth/components/UserMenu";
 
@@ -20,7 +20,7 @@ export default function PublicLayout() {
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link to="/" className="font-extrabold tracking-tight">AKILA GUNAWARDHANA <span className="text-brand">MATHEMATICS</span></Link>
+          <Link to="/" aria-label={`${BRAND.name} - home`}><img src={LOGO_SRC} alt={BRAND.name} className="h-10 w-auto md:h-11" /></Link>
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
             {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={linkCls}>{label}</NavLink>)}
             <div className="ml-2">

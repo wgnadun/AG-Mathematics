@@ -9,5 +9,8 @@ export const BRAND = {
   whatsapp: "",
 } as const;
 
+/** Cropped logo with transparent background (served from /public). */
+export const LOGO_SRC = "/images/logo.png";
+
 export const formatLkr = (minor: number) =>
   new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR", maximumFractionDigits: 0 }).format(minor / 100);

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Sigma } from "lucide-react";
+import { BRAND, LOGO_SRC } from "../../../app/config/config";
 import { authConfigured } from "../../../lib/supabase/client";
 
 /** Desktop: dark brand panel + white form. Mobile: compact centered form. */
@@ -9,7 +10,8 @@ export default function AuthShell({ title, subtitle, children }: { title: string
     <div className="grid min-h-screen lg:grid-cols-2">
       <aside className="relative hidden flex-col justify-between overflow-hidden bg-ink p-12 text-white lg:flex">
         <Sigma aria-hidden className="absolute -right-10 top-10 h-96 w-96 text-white/5" />
-        <Link to="/" className="font-extrabold tracking-tight">AKILA GUNAWARDHANA <span className="text-brand">MATHEMATICS</span></Link>
+        {/* The logo has black lettering, so it sits on a white card on the dark panel */}
+        <Link to="/" aria-label={`${BRAND.name} - home`} className="w-fit rounded-xl bg-white px-4 py-3"><img src={LOGO_SRC} alt={BRAND.name} className="h-12 w-auto" /></Link>
         <div>
           {/* Teacher photo goes here once supplied */}
           <p className="max-w-md text-3xl font-extrabold leading-tight">Every great result starts with a clear understanding.</p>
@@ -18,7 +20,7 @@ export default function AuthShell({ title, subtitle, children }: { title: string
       </aside>
       <section className="flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-md">
-          <Link to="/" className="mb-8 block text-sm font-extrabold tracking-tight lg:hidden">AKILA GUNAWARDHANA <span className="text-brand">MATHEMATICS</span></Link>
+          <Link to="/" aria-label={`${BRAND.name} - home`} className="mb-8 block lg:hidden"><img src={LOGO_SRC} alt={BRAND.name} className="h-10 w-auto" /></Link>
           <h1 className="text-3xl font-extrabold">{title}</h1>
           <p className="mt-1 text-muted">{subtitle}</p>
           {!authConfigured && (
