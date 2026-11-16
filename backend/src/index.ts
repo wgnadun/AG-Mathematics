@@ -6,6 +6,7 @@ import { publicRoutes } from "./features/public-site/public";
 import { adminRoutes } from "./features/admin/admin";
 import { studentRoutes } from "./features/students/student";
 import { mediaRoutes } from "./features/media/media";
+import { publicRecordingRoutes } from "./features/recordings/recordings";
 
 const app = new Hono<AppEnv>();
 
@@ -15,6 +16,7 @@ const api = new Hono<AppEnv>();
 api.get("/health", (c) => c.json({ ok: true }));
 api.route("/", publicRoutes);
 api.route("/", mediaRoutes);
+api.route("/", publicRecordingRoutes);
 api.get("/me", requireAuth, (c) => {
   c.header("Cache-Control", "private, no-store");
   return c.json({ user: c.get("user") });

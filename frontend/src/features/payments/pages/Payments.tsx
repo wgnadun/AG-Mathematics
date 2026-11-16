@@ -4,7 +4,7 @@ import { formatLkr } from "../../../app/config/config";
 import { EmptyState } from "../../../components/shared/Section";
 import Status from "../../../components/shared/Status";
 
-type Payment = { id: string; type: string; billingMonth: string | null; amountMinor: number; status: string; createdAt: string };
+type Payment = { id: string; type: string; billingMonth: string | null; amountMinor: number; status: string; createdAt: string; recordingTitle: string | null };
 
 export default function Payments() {
   const [rows, setRows] = useState<Payment[] | null>(null);
@@ -17,7 +17,7 @@ export default function Payments() {
         {rows?.map((p) => (
           <div key={p.id} className="flex items-center justify-between rounded-xl bg-white p-4">
             <div>
-              <p className="font-semibold">{p.type === "monthly" ? `Monthly class · ${p.billingMonth}` : "Recording"} · {formatLkr(p.amountMinor)}</p>
+              <p className="font-semibold">{p.type === "monthly" ? `Monthly class · ${p.billingMonth}` : `Past lesson · ${p.recordingTitle ?? "removed"}`} · {formatLkr(p.amountMinor)}</p>
               <p className="text-sm text-muted">{new Date(p.createdAt).toLocaleString("en-LK", { timeZone: "Asia/Colombo" })}</p>
             </div>
             <Status value={p.status} />

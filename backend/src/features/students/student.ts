@@ -6,6 +6,7 @@ import type { AppEnv } from "../../config/env";
 import { requireAuth } from "../../middleware/auth";
 import { createDb, schema } from "../../db/client";
 import { validateSlip } from "../../integrations/r2/uploads";
+import { studentRecordingRoutes } from "../recordings/recordings";
 import { computeClassAccess } from "../live-classes/classStatus";
 
 const { studentProfiles, enrollments, paymentSubmissions: pay, batches, courses, recordings, videoEntitlements } = schema;
@@ -16,6 +17,8 @@ studentRoutes.use("*", async (c, next) => {
   c.header("Cache-Control", "private, no-store");
   await next();
 });
+
+studentRoutes.route("/", studentRecordingRoutes);
 
 export const profileSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
@@ -71,9 +74,9 @@ studentRoutes.get("/payments", async (c) => {
     const rows = await db
       .select({
         id: pay.id, type: pay.type, billingMonth: pay.billingMonth, amountMinor: pay.amountMinor,
-        status: pay.status, createdAt: pay.createdAt,
+        status: pay.status, createdAt: pay.createdAt, recordingTitle: recordings.title,
       })
-      .from(pay).where(eq(pay.studentId, c.get("user").id)).orderBy(desc(pay.createdAt)).limit(100);
+      .from(pay).leftJoin(recordings, eq(recordings.id, pay.recordingId)).where(eq(pay.studentId, c.get("user").id)).orderBy(desc(pay.createdAt)).limit(100);
     return c.json({ data: rows });
   } finally { c.executionCtx.waitUntil(close()); }
 });

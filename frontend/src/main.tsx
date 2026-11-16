@@ -22,6 +22,8 @@ const StudentPayments = lazy(() => import("./features/payments/pages/Payments"))
 const AdminClasses = lazy(() => import("./features/admin/pages/Classes"));
 const AdminCourses = lazy(() => import("./features/admin/pages/Courses"));
 const AdminStudents = lazy(() => import("./features/admin/pages/Students"));
+const AdminRecordings = lazy(() => import("./features/admin/pages/Recordings"));
+const Watch = lazy(() => import("./features/recordings/pages/Watch"));
 const AdminPayments = lazy(() => import("./features/admin/pages/Payments"));
 const studentNav = [
   { to: "/student/dashboard", label: "Overview" },
@@ -33,6 +35,7 @@ const adminNav = [
   { to: "/admin/students", label: "Students" },
   { to: "/admin/courses", label: "Courses" },
   { to: "/admin/classes", label: "Classes" },
+  { to: "/admin/recordings", label: "Past lessons" },
   { to: "/admin/payments", label: "Payments" },
 ];
 const named = (k: "About" | "Schedule" | "Results" | "Privacy" | "Terms" | "Refunds") =>
@@ -66,6 +69,7 @@ createRoot(document.getElementById("root")!).render(
             <Route element={<PortalLayout title="Student" items={studentNav} />}>
               <Route path="/student/dashboard" element={<StudentDashboard />} />
               <Route path="/student/classes" element={<StudentExplore />} />
+              <Route path="/student/recordings/:id" element={<Watch />} />
               <Route path="/student/payments" element={<StudentPayments />} />
               <Route path="/student/profile" element={<StudentProfile />} />
             </Route>
@@ -75,6 +79,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/admin/students" element={<AdminStudents />} />
               <Route path="/admin/classes" element={<AdminClasses />} />
               <Route path="/admin/courses" element={<AdminCourses />} />
+              <Route path="/admin/recordings" element={<AdminRecordings />} />
               <Route path="/admin/payments" element={<AdminPayments />} />
             </Route>
           </Route>

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../../../lib/api/client";
 import { formatLkr } from "../../../app/config/config";
 import { useClassAccess } from "../../courses/classAccess";
 import ClassCover from "../../../components/shared/ClassCover";
 import ClassAccessBadge from "../../courses/components/ClassAccessBadge";
 import EnrollDialog, { type EnrollTarget } from "../../enrollments/components/EnrollDialog";
+import RecordingsList from "../../recordings/components/RecordingsList";
 import { EmptyState } from "../../../components/shared/Section";
 
 type ClassItem = EnrollTarget & { grade: string; mode: string; imageUrl: string | null };
@@ -15,6 +16,9 @@ export default function Explore() {
   const [sel, setSel] = useState<ClassItem | null>(null);
   const [msg, setMsg] = useState("");
   const { access, refresh } = useClassAccess();
+  const [params, setParams] = useSearchParams();
+  const past = params.get("tab") === "past";
+  const tab = (on: boolean) => `h-11 rounded-lg px-5 text-sm font-semibold ${on ? "bg-ink text-white" : "bg-white"}`;
 
   useEffect(() => { api<{ data: ClassItem[] }>("/classes").then((r) => setItems(r.data)).catch(() => setItems([])); }, []);
 
@@ -22,8 +26,13 @@ export default function Explore() {
     <div className="max-w-4xl">
       <h1 className="text-2xl font-extrabold">Explore classes</h1>
       <p className="mt-1 text-sm text-muted">Select a class to see its details, schedule and your payment status.</p>
-      {msg && <p role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">{msg}</p>}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-4 flex gap-2" role="tablist" aria-label="Class categories">
+        <button role="tab" aria-selected={!past} onClick={() => setParams({})} className={tab(!past)}>Current classes</button>
+        <button role="tab" aria-selected={past} onClick={() => setParams({ tab: "past" })} className={tab(past)}>Past lessons</button>
+      </div>
+      {past && <div className="mt-6"><RecordingsList /></div>}
+      {!past && msg && <p role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">{msg}</p>}
+      {!past && <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {items?.length === 0 && <div className="sm:col-span-2"><EmptyState title="No classes available yet" text="Check back soon." /></div>}
         {items?.map((c) => {
           const a = access.get(c.id);
@@ -46,7 +55,7 @@ export default function Explore() {
             </article>
           );
         })}
-      </div>
+      </div>}
 
       {sel && (
         <EnrollDialog batch={sel} onClose={() => setSel(null)}

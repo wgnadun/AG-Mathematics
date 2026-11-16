@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Container, EmptyState, PageHeader } from "../../../components/shared/Section";
 import { GRADES } from "@ag/shared";
 import { formatLkr } from "../../../app/config/config";
 import ClassCover from "../../../components/shared/ClassCover";
 import ClassAccessBadge from "../components/ClassAccessBadge";
 import { useClassAccess } from "../classAccess";
+import RecordingsList from "../../recordings/components/RecordingsList";
 
 type ClassItem = {
   id: string; name: string; grade: string; mode: "physical" | "online";
@@ -18,6 +19,9 @@ export default function Classes() {
   const [grade, setGrade] = useState("all");
   const [mode, setMode] = useState("all");
   const { access, isStudent } = useClassAccess();
+  const [params, setParams] = useSearchParams();
+  const past = params.get("tab") === "past";
+  const tab = (on: boolean) => `h-11 rounded-lg px-5 text-sm font-semibold ${on ? "bg-ink text-white" : "border border-line bg-white"}`;
 
   useEffect(() => {
     fetch("/api/classes")
@@ -33,6 +37,21 @@ export default function Classes() {
     <>
       <PageHeader title="Classes" subtitle="Browse published batches. Fees are set by the administrator." />
       <Container>
+        <div className="mb-6 flex gap-2" role="tablist" aria-label="Class categories">
+          <button role="tab" aria-selected={!past} onClick={() => setParams({})} className={tab(!past)}>Current classes</button>
+          <button role="tab" aria-selected={past} onClick={() => setParams({ tab: "past" })} className={tab(past)}>Past lessons</button>
+        </div>
+        {past && (
+          <>
+            <div className="mb-6 flex flex-wrap gap-3">
+              <select aria-label="Grade" className={sel} value={grade} onChange={(e) => setGrade(e.target.value)}>
+                <option value="all">All grades</option>{GRADES.map((g) => <option key={g}>{g}</option>)}
+              </select>
+            </div>
+            <RecordingsList grade={grade} />
+          </>
+        )}
+        {!past && <>
         <div className="mb-6 flex flex-wrap gap-3">
           <select aria-label="Grade" className={sel} value={grade} onChange={(e) => setGrade(e.target.value)}>
             <option value="all">All grades</option>{GRADES.map((g) => <option key={g}>{g}</option>)}
@@ -59,6 +78,7 @@ export default function Classes() {
             </Link>
           ))}
         </div>
+        </>}
       </Container>
     </>
   );

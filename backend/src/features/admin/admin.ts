@@ -4,6 +4,7 @@ import { z } from "zod";
 import type { AppEnv } from "../../config/env";
 import { requireAdmin, requireAuth } from "../../middleware/auth";
 import { createDb, schema } from "../../db/client";
+import { adminRecordingRoutes } from "../recordings/recordings";
 import { reviewPayment } from "../payments/payments";
 import { createAuthUser, deleteAuthUser } from "../../integrations/supabase/supabaseAdmin";
 import { validateImage } from "../../integrations/r2/uploads";
@@ -19,6 +20,8 @@ adminRoutes.use("*", async (c, next) => {
   await next();
 });
 
+adminRoutes.route("/", adminRecordingRoutes);
+
 const uuid = z.string().uuid();
 
 /* ---------- payments ---------- */
@@ -31,10 +34,12 @@ adminRoutes.get("/payments", async (c) => {
         id: pay.id, type: pay.type, billingMonth: pay.billingMonth, amountMinor: pay.amountMinor,
         status: pay.status, createdAt: pay.createdAt, studentName: studentProfiles.fullName,
         studentEmail: users.email, batchId: pay.batchId, recordingId: pay.recordingId,
+        recordingTitle: schema.recordings.title,
       })
       .from(pay)
       .innerJoin(users, eq(users.id, pay.studentId))
       .leftJoin(studentProfiles, eq(studentProfiles.userId, pay.studentId))
+      .leftJoin(schema.recordings, eq(schema.recordings.id, pay.recordingId))
       .where(eq(pay.status, status))
       .orderBy(desc(pay.createdAt))
       .limit(100);

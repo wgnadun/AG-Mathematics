@@ -4,7 +4,7 @@ import { formatLkr } from "../../../app/config/config";
 import { EmptyState } from "../../../components/shared/Section";
 import Status from "../../../components/shared/Status";
 
-type Row = { id: string; type: string; billingMonth: string | null; amountMinor: number; status: string; createdAt: string; studentName: string | null; studentEmail: string };
+type Row = { id: string; type: string; billingMonth: string | null; amountMinor: number; status: string; createdAt: string; studentName: string | null; studentEmail: string; recordingTitle: string | null };
 
 export default function AdminPayments() {
   const [status, setStatus] = useState("pending");
@@ -46,7 +46,7 @@ export default function AdminPayments() {
           <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4">
             <div>
               <p className="font-semibold">{p.studentName ?? "Unnamed student"} <span className="font-normal text-muted">· {p.studentEmail}</span></p>
-              <p className="text-sm text-muted">{p.type === "monthly" ? `Monthly · ${p.billingMonth}` : "Recording"} · {formatLkr(p.amountMinor)} · {new Date(p.createdAt).toLocaleString("en-LK", { timeZone: "Asia/Colombo" })}</p>
+              <p className="text-sm text-muted">{p.type === "monthly" ? `Monthly · ${p.billingMonth}` : `Past lesson · ${p.recordingTitle ?? "removed"}`} · {formatLkr(p.amountMinor)} · {new Date(p.createdAt).toLocaleString("en-LK", { timeZone: "Asia/Colombo" })}</p>
             </div>
             <div className="flex items-center gap-2">
               <Status value={p.status} />
