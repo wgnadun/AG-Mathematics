@@ -15,17 +15,20 @@ export default function PublicLayout() {
   const { session } = useAuth();
   const acc = useAccount();
   const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `rounded-md px-3 py-2 text-sm font-semibold ${isActive ? "text-brand" : "text-ink hover:text-brand"}`;
+    `rounded-md px-3 py-2 text-sm ${isActive ? "font-semibold text-ink" : "text-muted hover:text-ink"}`;
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-30 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link to="/" aria-label={`${BRAND.name} - home`}><img src={LOGO_SRC} alt={BRAND.name} className="h-10 w-auto md:h-11" /></Link>
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
             {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={linkCls}>{label}</NavLink>)}
             <div className="ml-2">
               {session ? <UserMenu /> : (
-                <Link to="/login" className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-hover"><LogIn size={16} />Student Login</Link>
+                <div className="flex items-center gap-2">
+                  <Link to="/login" className="pill pill-outline !h-10 !px-4"><LogIn size={16} />Student Login</Link>
+                  <Link to="/classes" className="pill pill-solid !h-10 !px-4">Join Classes</Link>
+                </div>
               )}
             </div>
           </nav>
@@ -34,14 +37,14 @@ export default function PublicLayout() {
           </button>
         </div>
         {open && (
-          <nav className="flex flex-col border-t border-line px-4 py-2 md:hidden" aria-label="Mobile">
+          <nav className="flex flex-col border-t border-line bg-cream px-4 py-2 md:hidden" aria-label="Mobile">
             {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={linkCls} onClick={() => setOpen(false)}>{label}</NavLink>)}
             {session ? (
               <>
-                <Link to={acc.home} onClick={() => setOpen(false)} className="my-1 rounded-lg bg-ink px-4 py-3 text-center font-semibold text-white">{acc.name} · Dashboard</Link>
+                <Link to={acc.home} onClick={() => setOpen(false)} className="pill my-1 bg-ink text-white">{acc.name} · Dashboard</Link>
               </>
             ) : (
-              <Link to="/login" onClick={() => setOpen(false)} className="my-2 rounded-lg bg-brand px-4 py-3 text-center font-semibold text-white">Student Login</Link>
+              <Link to="/login" onClick={() => setOpen(false)} className="pill pill-solid my-2">Student Login</Link>
             )}
           </nav>
         )}

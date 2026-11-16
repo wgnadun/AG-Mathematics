@@ -4,9 +4,28 @@
   --color-brand-hover: #C8101A;
   --color-ink: #101014;
   --color-surface: #19191D;
-  --color-paper: #F5F5F6;
-  --color-line: #E5E5E7;
-  --color-muted: #686872;
+  --color-cream: #FAF9F6;
+  --color-paper: #F3F1EC;
+  --color-line: #E4E1DA;
+  --color-muted: #6B6860;
   --font-sans: "Inter", "Noto Sans Sinhala", system-ui, sans-serif;
+  --font-display: "Inter Tight", "Inter", "Noto Sans Sinhala", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
-body { font-family: var(--font-sans); color: var(--color-ink); background: #fff; }
+body { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-cream); }
+
+@layer components {
+  /* Heavy, tight, uppercase headlines */
+  .display { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.035em; line-height: 0.92; }
+  /* Small mono labels */
+  .eyebrow { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; color: var(--color-muted); }
+  /* Pill buttons */
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; height: 3rem; border-radius: 9999px; padding: 0 1.5rem; font-size: 0.875rem; font-weight: 600; transition: background-color .15s, border-color .15s, color .15s; }
+  .pill-solid { background: var(--color-brand); color: #fff; }
+  .pill-solid:hover { background: var(--color-brand-hover); }
+  .pill-outline { border: 1px solid var(--color-line); background: transparent; color: var(--color-ink); }
+  .pill-outline:hover { border-color: var(--color-ink); }
+  /* Underlined mono text link, e.g. "HOW CLASSES RUN →" */
+  .linkline { font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; border-bottom: 2px solid var(--color-ink); padding-bottom: 0.25rem; }
+  .linkline:hover { color: var(--color-brand); border-color: var(--color-brand); }
+}

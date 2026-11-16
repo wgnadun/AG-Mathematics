@@ -5,7 +5,7 @@ import { Sigma } from "lucide-react";
 export default function ClassCover({ src, alt = "", priority = false }: { src?: string | null; alt?: string; priority?: boolean }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-t-xl bg-ink">
+    <div className="relative aspect-video w-full overflow-hidden rounded-t-2xl bg-ink">
       {src && !failed ? (
         <img
           src={src} alt={alt} width={640} height={360}

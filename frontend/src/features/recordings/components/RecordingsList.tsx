@@ -50,7 +50,7 @@ export default function RecordingsList({ grade = "all" }: { grade?: string }) {
         {shown.map((r) => {
           const a = access.get(r.id);
           return (
-            <article key={r.id} className="flex flex-col overflow-hidden rounded-xl border border-line">
+            <article key={r.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
               <div className="grid aspect-video place-items-center bg-ink text-white/80"><PlayCircle size={40} aria-hidden /></div>
               <div className="flex flex-1 flex-col p-5">
                 <p className="text-xs font-semibold uppercase text-brand">

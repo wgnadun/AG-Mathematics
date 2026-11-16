@@ -65,7 +65,7 @@ export default function Classes() {
         {items && !error && shown.length === 0 && <EmptyState title="No classes published yet" text="Check back soon." />}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((c) => (
-            <Link key={c.id} to={`/classes/${c.id}`} className="block overflow-hidden rounded-xl border border-line transition hover:border-brand hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand" aria-label={`View details: ${c.courseTitle} — ${c.name}`}>
+            <Link key={c.id} to={`/classes/${c.id}`} className="block overflow-hidden rounded-2xl border border-line bg-white transition hover:border-brand hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand" aria-label={`View details: ${c.courseTitle} — ${c.name}`}>
               <ClassCover src={c.imageUrl} alt="" />
               <div className="p-5">
               <p className="text-xs font-semibold uppercase text-brand">{c.grade} · {c.mode}</p>
