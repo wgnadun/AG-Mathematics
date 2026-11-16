@@ -1,0 +1,57 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { api } from "../../../lib/api/client";
+import { formatLkr } from "../../../app/config/config";
+import { useClassAccess } from "../../courses/classAccess";
+import ClassCover from "../../../components/shared/ClassCover";
+import ClassAccessBadge from "../../courses/components/ClassAccessBadge";
+import EnrollDialog, { type EnrollTarget } from "../../enrollments/components/EnrollDialog";
+import { EmptyState } from "../../../components/shared/Section";
+
+type ClassItem = EnrollTarget & { grade: string; mode: string; imageUrl: string | null };
+
+export default function Explore() {
+  const [items, setItems] = useState<ClassItem[] | null>(null);
+  const [sel, setSel] = useState<ClassItem | null>(null);
+  const [msg, setMsg] = useState("");
+  const { access, refresh } = useClassAccess();
+
+  useEffect(() => { api<{ data: ClassItem[] }>("/classes").then((r) => setItems(r.data)).catch(() => setItems([])); }, []);
+
+  return (
+    <div className="max-w-4xl">
+      <h1 className="text-2xl font-extrabold">Explore classes</h1>
+      <p className="mt-1 text-sm text-muted">Select a class to see its details, schedule and your payment status.</p>
+      {msg && <p role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">{msg}</p>}
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {items?.length === 0 && <div className="sm:col-span-2"><EmptyState title="No classes available yet" text="Check back soon." /></div>}
+        {items?.map((c) => {
+          const a = access.get(c.id);
+          const needsPayment = !a || a.status === "rejected" || a.status === "expired";
+          return (
+            <article key={c.id} className="overflow-hidden rounded-xl bg-white">
+              <Link to={`/classes/${c.id}`} className="block hover:opacity-95" aria-label={`View details: ${c.courseTitle} — ${c.name}`}>
+                <ClassCover src={c.imageUrl} alt="" />
+                <div className="px-5 pt-5">
+                  <p className="text-xs font-semibold uppercase text-brand">{c.grade} · {c.mode}</p>
+                  <h2 className="font-bold">{c.courseTitle} — {c.name}</h2>
+                  <p className="mt-2 text-xl font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-sm font-normal text-muted"> / month</span></p>
+                </div>
+              </Link>
+              <div className="flex flex-wrap items-center gap-3 p-5 pt-3">
+                <ClassAccessBadge access={a} />
+                <Link to={`/classes/${c.id}`} className="ml-auto h-11 rounded-lg border border-line px-4 text-sm font-semibold leading-[2.75rem]">View details</Link>
+                {needsPayment && <button onClick={() => { setSel(c); setMsg(""); }} className="h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover">{a?.status === "expired" ? "Renew" : "Enroll"}</button>}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {sel && (
+        <EnrollDialog batch={sel} onClose={() => setSel(null)}
+          onSubmitted={() => { setSel(null); setMsg("Slip submitted. Access starts only after an admin approves your payment."); refresh(); }} />
+      )}
+    </div>
+  );
+}

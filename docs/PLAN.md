@@ -6,10 +6,10 @@ Status: Phase 1 in progress. Repository started empty (only LICENSE/README). **N
 
 ```
  Browser (React SPA, Vite)
-   │  static assets  ──────────────►  Cloudflare Workers Static Assets (apps/web build)
+   │  static assets  ──────────────►  Cloudflare Workers Static Assets (frontend build)
    │  /api/*  (Bearer = Supabase JWT)
    ▼
- Cloudflare Worker (Hono, apps/api)  ── one Worker serves assets + API
+ Cloudflare Worker (Hono, backend/)  ── one Worker serves assets + API
    ├─ middleware: secure headers, CORS(same-origin), rate-limit, auth (JWT verify via JWKS/jose), RBAC
    ├─ routes → services → repositories (Drizzle)
    ├─ Neon Postgres (serverless driver, pooled connection string)  application data, roles, entitlements, audit

@@ -1,0 +1,23 @@
+name = "ag-mathematics"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Frontend is served from the same Worker (run `pnpm build:frontend` first).
+[assets]
+directory = "../frontend/dist"
+not_found_handling = "single-page-application"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Secrets (wrangler secret put; never commit): DATABASE_URL, SUPABASE_URL
+# Private bucket for payment slips. Local dev uses a simulated bucket (free).
+# Before deploying: `wrangler r2 bucket create ag-payment-slips` (needs R2 enabled on the account).
+[[r2_buckets]]
+binding = "SLIPS"
+bucket_name = "ag-payment-slips"
+
+# Public images. Before deploying: `wrangler r2 bucket create ag-media`.
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "ag-media"

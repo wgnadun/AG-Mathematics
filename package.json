@@ -4,8 +4,15 @@
   "packageManager": "pnpm@12.21.0",
   "engines": { "node": ">=22" },
   "scripts": {
+    "dev": "pnpm --parallel --filter @ag/web --filter @ag/api dev",
+    "dev:frontend": "pnpm --filter @ag/web dev",
+    "dev:backend": "pnpm --filter @ag/api dev",
+    "build": "pnpm build:frontend && pnpm build:backend",
+    "build:frontend": "pnpm --filter @ag/web build",
+    "build:backend": "pnpm --filter @ag/api build",
+    "deploy": "pnpm build:frontend && pnpm --filter @ag/api deploy",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
-    "lint": "pnpm -r lint"
+    "test": "pnpm -r --if-present test",
+    "lint": "pnpm -r --if-present lint"
   }
 }
