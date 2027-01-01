@@ -10,7 +10,8 @@ export const BRAND = {
 } as const;
 
 /** Cropped logo with transparent background (served from /public). */
-export const LOGO_SRC = "/images/logo.png";
+export const LOGO_SRC = `${import.meta.env.BASE_URL}images/logo.png`;
+export const isPagesPreview = import.meta.env.MODE === "pages";
 
 export const formatLkr = (minor: number) =>
   new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR", maximumFractionDigits: 0 }).format(minor / 100);

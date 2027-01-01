@@ -1,6 +1,7 @@
 import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, HashRouter, Route, Routes } from "react-router-dom";
+import { isPagesPreview } from "./app/config/config";
 import "./styles/index.css";
 import PublicLayout from "./layouts/PublicLayout";
 import Home from "./features/public-site/pages/Home";
@@ -45,9 +46,11 @@ const named = (k: "About" | "Schedule" | "Results" | "Privacy" | "Terms" | "Refu
 const About = named("About"), Schedule = named("Schedule"), Results = named("Results");
 const Privacy = named("Privacy"), Terms = named("Terms"), Refunds = named("Refunds");
 
+const Router = isPagesPreview ? HashRouter : BrowserRouter;
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <BrowserRouter>
+    <Router>
       <AuthProvider>
       <Suspense fallback={<div className="p-8 text-muted">Loading…</div>}>
         <Routes>
@@ -89,6 +92,6 @@ createRoot(document.getElementById("root")!).render(
         </Routes>
       </Suspense>
     </AuthProvider>
-    </BrowserRouter>
+    </Router>
   </StrictMode>,
 );

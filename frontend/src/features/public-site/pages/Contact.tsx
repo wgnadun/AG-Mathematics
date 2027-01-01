@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Container, PageHeader } from "../../../components/shared/Section";
+import { isPagesPreview } from "../../../app/config/config";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your name"),
@@ -24,6 +25,8 @@ export default function Contact() {
     }).catch(() => null);
     if (res?.ok) { setStatus("sent"); reset(); } else setStatus("error");
   };
+
+  if (isPagesPreview) return <PageHeader title="Contact" subtitle="Messaging is unavailable in this preview." />;
 
   return (
     <>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { LogIn, Menu, X } from "lucide-react";
-import { BRAND, LOGO_SRC } from "../app/config/config";
+import { BRAND, LOGO_SRC, isPagesPreview } from "../app/config/config";
 import { useAuth } from "../features/auth/auth";
 import UserMenu, { useAccount } from "../features/auth/components/UserMenu";
 
@@ -18,6 +18,7 @@ export default function PublicLayout() {
     `rounded-md px-3 py-2 text-sm ${isActive ? "font-semibold text-ink" : "text-muted hover:text-ink"}`;
   return (
     <div className="flex min-h-screen flex-col">
+      {isPagesPreview && <p className="bg-ink px-4 py-2 text-center text-sm text-white">Demo preview · Browse sample classes and lessons. Sign-in, payments and messaging are disabled.</p>}
       <header className="sticky top-0 z-30 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link to="/" aria-label={`${BRAND.name} - home`}><img src={LOGO_SRC} alt={BRAND.name} className="h-10 w-auto md:h-11" /></Link>

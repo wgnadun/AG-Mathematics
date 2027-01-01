@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Container, EmptyState, PageHeader } from "../../../components/shared/Section";
 import { GRADES } from "@ag/shared";
-import { formatLkr } from "../../../app/config/config";
+import { formatLkr, isPagesPreview } from "../../../app/config/config";
+import { demoClasses } from "../demoCatalogue";
 import ClassCover from "../../../components/shared/ClassCover";
 import ClassAccessBadge from "../components/ClassAccessBadge";
 import { useClassAccess } from "../classAccess";
@@ -24,6 +25,7 @@ export default function Classes() {
   const tab = (on: boolean) => `h-11 rounded-lg px-5 text-sm font-semibold ${on ? "bg-ink text-white" : "border border-line bg-white"}`;
 
   useEffect(() => {
+    if (isPagesPreview) return setItems(demoClasses);
     fetch("/api/classes")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((j) => setItems(j.data))

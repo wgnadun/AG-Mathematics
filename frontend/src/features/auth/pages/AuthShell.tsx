@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Sigma } from "lucide-react";
-import { BRAND, LOGO_SRC } from "../../../app/config/config";
+import { BRAND, LOGO_SRC, isPagesPreview } from "../../../app/config/config";
 import { authConfigured } from "../../../lib/supabase/client";
 
 /** Desktop: dark brand panel + white form. Mobile: compact centered form. */
@@ -22,11 +22,11 @@ export default function AuthShell({ title, subtitle, children }: { title: string
         <div className="w-full max-w-md">
           <Link to="/" aria-label={`${BRAND.name} - home`} className="mb-8 block lg:hidden"><img src={LOGO_SRC} alt={BRAND.name} className="h-10 w-auto" /></Link>
           <h1 className="page-title">{title}</h1>
-          <p className="mt-1 text-muted">{subtitle}</p>
-          {!authConfigured && (
+          <p className="mt-1 text-muted">{isPagesPreview ? "Student accounts are unavailable in this preview." : subtitle}</p>
+          {!isPagesPreview && !authConfigured && (
             <p role="status" className="mt-4 rounded-lg bg-paper p-3 text-sm text-muted">Sign-in is not connected yet — Supabase keys have not been configured.</p>
           )}
-          <div className="mt-6">{children}</div>
+          <div className="mt-6">{isPagesPreview ? <Link to="/classes" className="pill pill-solid">Browse classes</Link> : children}</div>
         </div>
       </section>
     </div>

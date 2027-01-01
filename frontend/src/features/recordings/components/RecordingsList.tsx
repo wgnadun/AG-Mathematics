@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { PlayCircle } from "lucide-react";
 import { api } from "../../../lib/api/client";
-import { formatLkr } from "../../../app/config/config";
+import { formatLkr, isPagesPreview } from "../../../app/config/config";
+import { demoRecordings } from "../../courses/demoCatalogue";
 import { useAuth } from "../../auth/auth";
 import { EmptyState } from "../../../components/shared/Section";
 import BuyRecordingDialog, { type BuyTarget } from "./BuyRecordingDialog";
@@ -24,6 +25,7 @@ export default function RecordingsList({ grade = "all" }: { grade?: string }) {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
+    if (isPagesPreview) return setItems(demoRecordings);
     fetch("/api/recordings")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((j) => setItems(j.data))
@@ -62,7 +64,7 @@ export default function RecordingsList({ grade = "all" }: { grade?: string }) {
                 <p className="mt-4 text-xl font-display font-extrabold">{formatLkr(r.priceMinor)}</p>
 
                 <div className="mt-3 space-y-2">
-                  {!me && <Link to="/login" className="block h-11 rounded-full bg-brand text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-brand-hover">Log in to buy</Link>}
+                  {!isPagesPreview && !me && <Link to="/login" className="block h-11 rounded-full bg-brand text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-brand-hover">Log in to buy</Link>}
                   {me?.role === "admin" && <p className="text-sm text-muted">Manage under Admin → Past lessons.</p>}
                   {isStudent && a?.status === "owned" && (
                     <Link to={`/student/recordings/${r.id}`} className="block h-11 rounded-full bg-brand text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-brand-hover">Watch now</Link>

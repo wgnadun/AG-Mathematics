@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, CalendarDays, MapPin, Video } from "lucide-react";
-import { formatLkr } from "../../../app/config/config";
+import { formatLkr, isPagesPreview } from "../../../app/config/config";
+import { demoClasses } from "../demoCatalogue";
 import { useAuth } from "../../auth/auth";
 import { fmtDate, useClassAccess } from "../classAccess";
 import ClassCover from "../../../components/shared/ClassCover";
@@ -26,6 +27,7 @@ export default function ClassDetail() {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
+    if (isPagesPreview) return setC(demoClasses.find((item) => item.id === id) ?? null);
     setC(undefined);
     fetch(`/api/classes/${id}`).then((r) => (r.ok ? r.json() : null)).then(setC).catch(() => setC(null));
   }, [id]);
@@ -67,7 +69,8 @@ export default function ClassDetail() {
         <aside className="h-fit rounded-xl border border-line bg-white p-6 lg:sticky lg:top-24">
           <p className="text-3xl font-display font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-base font-normal text-muted"> / month</span></p>
 
-          {!session && (
+          {isPagesPreview && <p className="mt-4 text-sm text-muted">Enrollment is unavailable in this preview.</p>}
+          {!isPagesPreview && !session && (
             <>
               <p className="mt-4 text-sm text-muted">Log in to enroll and see your payment status.</p>
               <Link to="/login" className="mt-4 block h-12 rounded-full bg-brand text-center font-semibold leading-[3rem] text-white hover:bg-brand-hover">Log in to enroll</Link>

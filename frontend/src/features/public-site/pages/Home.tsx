@@ -51,7 +51,7 @@ export default function Home() {
           <p className="absolute bottom-6 right-6 font-mono text-xs text-white/25">a² + b² = c²</p>
           <p className="absolute bottom-6 left-6 font-mono text-xs text-white/25">lim x→0</p>
           <div className="grid h-48 w-48 place-items-center rounded-full bg-white shadow-2xl md:h-60 md:w-60">
-            <img src="/icons/favicon.png" alt="" className="h-36 w-36 md:h-44 md:w-44" />
+            <img src={`${import.meta.env.BASE_URL}icons/favicon.png`} alt="" className="h-36 w-36 md:h-44 md:w-44" />
           </div>
         </div>
 
