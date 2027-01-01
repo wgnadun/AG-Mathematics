@@ -1,83 +1,153 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { supabase } from "../../lib/supabase/client";
-import { api } from "../../lib/api/client";
+import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
+import { dashboardPath, supabase } from "../../lib/supabase/client";
+import { Container, Loading } from "../../components/shared/Section";
+import { api, ApiError } from "../../lib/api/client";
 
 type Me = { id: string; email: string; role: "student" | "admin" };
+type Account = { me: Me; needsProfile: boolean };
 type Ctx = {
   session: Session | null; me: Me | null; loading: boolean; needsProfile: boolean;
-  profileDone: () => void; signOut: () => Promise<void>;
+  error: string; retry: () => void; profileDone: () => void; signOut: () => Promise<void>;
 };
-const AuthContext = createContext<Ctx>({
-  session: null, me: null, loading: true, needsProfile: false, profileDone: () => {}, signOut: async () => {},
-});
-export const useAuth = () => useContext(AuthContext);
+const AuthContext = createContext<Ctx | null>(null);
+export function useAuth() {
+  const auth = useContext(AuthContext);
+  if (!auth) throw new Error("AuthProvider is missing");
+  return auth;
+}
+
+// Read only the callback type before the SDK clears the fragment. Supabase
+// handles the tokens and validates the returned session.
+function callbackType() {
+  if (!supabase || !["/", dashboardPath, "/login", "/register", "/reset-password"].includes(window.location.pathname)) return null;
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const query = new URLSearchParams(window.location.search);
+  if (params.has("error") || params.has("error_description") || params.has("error_code") || query.has("error")) return "error";
+  if (!params.has("access_token") && !query.has("code")) return null;
+  return params.get("type") === "recovery" || window.location.pathname === "/reset-password" ? "recovery" : "signin";
+}
+const initialCallback = callbackType();
+
+async function loadAccount(user: Session["user"], signal: AbortSignal): Promise<Account> {
+  const { user: me } = await api<{ user: Me }>("/me", { signal });
+  if (me.id !== user.id) throw new Error("Session changed");
+  if (me.role === "admin") return { me, needsProfile: false };
+
+  const { profile } = await api<{ profile: { grade?: string | null } | null }>("/student/profile", { signal });
+  if (profile) return { me, needsProfile: false };
+
+  // Only email registration supplies the full form, including consent.
+  const m = user.user_metadata;
+  if (m.full_name && m.phone && m.grade && m.consent_at) {
+    try {
+      await api("/student/profile", {
+        method: "PUT", signal,
+        body: JSON.stringify({ fullName: m.full_name, phone: m.phone, school: m.school || undefined, grade: m.grade, consent: true }),
+      });
+      return { me, needsProfile: false };
+    } catch (err) {
+      if (!(err instanceof ApiError && err.code === "invalid_input")) throw err;
+    }
+  }
+  return { me, needsProfile: true };
+}
+
+function accountError(err: unknown) {
+  if (err instanceof ApiError) {
+    if (err.code === "account_removed") return "This account has been removed. Please contact the administrator.";
+    if (err.code === "account_conflict") return "This email is linked to another account. Please contact the administrator.";
+    if (err.status === 401) return "Your session could not be verified. Try signing in again.";
+  }
+  return "We couldn’t load your account. Please check your connection and retry.";
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [me, setMe] = useState<Me | null>(null);
-  const [needsProfile, setNeedsProfile] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [session, setSession] = useState<Session | null | undefined>(supabase ? undefined : null);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [returning, setReturning] = useState(!!initialCallback);
 
   useEffect(() => {
-    if (!supabase) { setLoading(false); return; }
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); if (!data.session) setLoading(false); });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      setSession(s);
-      if (!s) { setMe(null); setNeedsProfile(false); setLoading(false); }
+    if (!supabase) return;
+    // INITIAL_SESSION includes URL restoration. A second getSession() races
+    // subsequent sign-in and sign-out events.
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(current => current && current.access_token === next?.access_token ? current : next);
+      if (!next) { setAccount(null); setError(""); }
     });
-    return () => sub.subscription.unsubscribe();
+    return () => data.subscription.unsubscribe();
   }, []);
 
-  // Role comes from OUR backend (database), never from the token.
   useEffect(() => {
-    if (!session) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const { user } = await api<{ user: Me }>("/me");
-        let missing = false;
-        if (user.role === "student") {
-          const { profile } = await api<{ profile: { grade?: string | null } | null }>("/student/profile");
-          // Only students with NO profile at all are sent to the setup form.
-          // Existing students (even without a grade) go straight to the dashboard.
-          if (!profile) {
-            // Email sign-up carries the full profile in metadata; Google sign-up does not.
-            const m = session.user.user_metadata as Record<string, unknown>;
-            if (m.full_name && m.phone && m.grade) {
-              try {
-                await api("/student/profile", {
-                  method: "PUT",
-                  body: JSON.stringify({ fullName: m.full_name, phone: m.phone, school: m.school || undefined, grade: m.grade, consent: true }),
-                });
-              } catch { missing = true; }
-            } else missing = true;
-          }
-        }
-        if (!cancelled) { setMe(user); setNeedsProfile(missing); }
-      } catch { if (!cancelled) setMe(null); }
-      finally { if (!cancelled) setLoading(false); }
-    })();
-    return () => { cancelled = true; };
-  }, [session]);
+    if (!returning || session === undefined || !supabase) return;
+    let active = true;
+    supabase.auth.initialize().then(({ error }) => {
+      if (!active) return;
+      // The site's root can also receive the callback if the provider uses its fallback URL.
+      const destination = initialCallback === "error" || error || !session
+        ? "/login?auth=failed"
+        : initialCallback === "recovery" ? "/reset-password" : dashboardPath;
+      // The router mounts only after the SDK has consumed the callback.
+      window.history.replaceState(null, "", destination);
+      setReturning(false);
+    });
+    return () => { active = false; };
+  }, [returning, session]);
 
-  const signOut = async () => { await supabase?.auth.signOut(); };
+  useEffect(() => {
+    if (!session || returning) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    setError("");
+    loadAccount(session.user, signal)
+      .then(result => { if (!signal.aborted) setAccount(result); })
+      .catch(err => {
+        if (!signal.aborted) { setAccount(null); setError(accountError(err)); }
+      });
+    return () => controller.abort();
+  }, [session, attempt, returning]);
+
+  const current = account?.me.id === session?.user.id ? account : null;
+  const loading = session === undefined || (!!session && !current && !error);
+  const retry = () => { setError(""); setAttempt(n => n + 1); };
+  const profileDone = () => setAccount(value => value && { ...value, needsProfile: false });
+  const signOut = async () => {
+    const result = await supabase?.auth.signOut();
+    if (result?.error) setError("Could not sign out. Please try again.");
+  };
+
+  if (returning) return <Container><Loading /></Container>;
   return (
-    <AuthContext.Provider value={{ session, me, loading, needsProfile, profileDone: () => setNeedsProfile(false), signOut }}>
+    <AuthContext.Provider value={{ session: session ?? null, me: current?.me ?? null, loading,
+      needsProfile: current?.needsProfile ?? false, error, retry, profileDone, signOut }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
 /** UX gate only — the API enforces real authorization. */
-export function RequireRole({ role }: { role: "student" | "admin" }) {
-  const { session, me, loading, needsProfile } = useAuth();
+export function RequireRole({ role }: { role: Me["role"] }) {
+  const { session, me, loading, needsProfile, error, retry, signOut } = useAuth();
   const { pathname } = useLocation();
-  if (loading) return <div className="p-8 text-muted">Loading…</div>;
+  if (loading) return <Container><Loading /></Container>;
   if (!session) return <Navigate to="/login" replace />;
-  if (!me) return <div className="p-8 text-brand" role="alert">Could not reach the server. Please try again.</div>;
-  if (me.role !== role) return <Navigate to={me.role === "admin" ? "/admin/payments" : "/student/dashboard"} replace />;
+  if (!me || error) return (
+    <main className="grid min-h-dvh place-items-center p-5">
+      <div className="panel max-w-md p-7">
+        <h1 className="page-title">Account unavailable</h1>
+        <p className="my-5 text-muted" role="alert">{error}</p>
+        <div className="flex flex-wrap gap-3">
+          <button className="pill pill-solid" onClick={retry}>Retry</button>
+          <button className="pill pill-outline" onClick={signOut}>Log out</button>
+          <Link className="text-link" to="/">Home</Link>
+        </div>
+      </div>
+    </main>
+  );
+  if (me.role !== role) return <Navigate to={me.role === "admin" ? "/admin/payments" : dashboardPath} replace />;
   if (role === "student" && needsProfile && pathname !== "/complete-profile") return <Navigate to="/complete-profile" replace />;
   return <Outlet />;
 }

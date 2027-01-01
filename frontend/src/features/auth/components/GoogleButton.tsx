@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { supabase } from "../../../lib/supabase/client";
+import { useEffect, useState } from "react";
+import { authConfigured, startGoogleLogin } from "../../../lib/supabase/client";
 
 const GoogleLogo = () => (
   <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -12,19 +12,23 @@ const GoogleLogo = () => (
 
 export default function GoogleButton({ label = "Continue with Google" }: { label?: string }) {
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const restore = () => setBusy(false);
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
   const go = async () => {
+    if (busy) return;
     setError("");
-    if (!supabase) return setError("Sign-in is not available yet.");
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/student/dashboard` },
-    });
-    if (error) setError("Google sign-in failed. Please try again.");
+    setBusy(true);
+    const message = await startGoogleLogin();
+    if (message) { setError(message); setBusy(false); }
   };
   return (
     <div>
-      <button type="button" onClick={go} className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-white font-semibold hover:bg-paper">
-        <GoogleLogo />{label}
+      <button type="button" onClick={go} disabled={busy || !authConfigured} aria-busy={busy} className="disabled:opacity-60 flex h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-white font-semibold hover:bg-paper">
+        <GoogleLogo />{busy ? "Connecting to Google…" : label}
       </button>
       {error && <p role="alert" className="mt-2 text-sm text-brand">{error}</p>}
       <div className="my-5 flex items-center gap-3 text-xs text-muted"><span className="h-px flex-1 bg-line" />OR<span className="h-px flex-1 bg-line" /></div>

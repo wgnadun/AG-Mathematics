@@ -1,9 +1,10 @@
-import { StrictMode, lazy, Suspense } from "react";
+import { StrictMode, lazy, Suspense, useLayoutEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, HashRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, HashRouter, Route, Routes, useLocation, useNavigationType } from "react-router-dom";
 import { isPagesPreview } from "./app/config/config";
 import "./styles/index.css";
 import PublicLayout from "./layouts/PublicLayout";
+import { Container, Loading } from "./components/shared/Section";
 import Home from "./features/public-site/pages/Home";
 import NotFound from "./features/public-site/pages/NotFound";
 import PortalLayout from "./layouts/PortalLayout";
@@ -14,6 +15,7 @@ const Classes = lazy(() => import("./features/courses/pages/Classes"));
 const ClassDetail = lazy(() => import("./features/courses/pages/ClassDetail"));
 const Contact = lazy(() => import("./features/public-site/pages/Contact"));
 const Login = lazy(() => import("./features/auth/pages/Login"));
+const PasswordHelp = lazy(() => import("./features/auth/pages/PasswordHelp"));
 const Register = lazy(() => import("./features/auth/pages/Register"));
 const CompleteProfile = lazy(() => import("./features/auth/pages/CompleteProfile"));
 const StudentDashboard = lazy(() => import("./features/students/pages/Dashboard"));
@@ -49,50 +51,71 @@ const Privacy = named("Privacy"), Terms = named("Terms"), Refunds = named("Refun
 // GitHub Pages serves the preview in a subdirectory. Vercel rewrites deep links.
 const Router = isPagesPreview && import.meta.env.BASE_URL !== "/" ? HashRouter : BrowserRouter;
 
+function RouteEffects() {
+  const { pathname } = useLocation();
+  const type = useNavigationType();
+  const previous = useRef("");
+  useLayoutEffect(() => {
+    if (previous.current === pathname) return;
+    previous.current = pathname;
+    if (type !== "POP") {
+      window.scrollTo(0, 0);
+      document.querySelector<HTMLElement>("main")?.focus({ preventScroll: true });
+    }
+    const title = [...studentNav, ...adminNav].find(item => item.to === pathname)?.label
+      ?? (pathname.startsWith("/classes/") ? "Class details" : document.querySelector("h1")?.textContent?.replace(/\.$/, ""));
+    document.title = pathname === "/" || !title ? "Akila Gunawardhana Mathematics" : title + " · AG Mathematics";
+  }, [pathname, type]);
+  return null;
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Router>
-      <AuthProvider>
-      <Suspense fallback={<div className="p-8 text-muted">Loading…</div>}>
-        <Routes>
-          <Route element={<PublicLayout />}>
-            <Route path="/" element={<Home />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/classes" element={<Classes />} />
-            <Route path="/classes/:id" element={<ClassDetail />} />
-            <Route path="/schedule" element={<Schedule />} />
-            <Route path="/results" element={<Results />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/privacy" element={<Privacy />} />
-            <Route path="/terms" element={<Terms />} />
-            <Route path="/refund-policy" element={<Refunds />} />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route element={<RequireRole role="student" />}>
-            <Route path="/complete-profile" element={<CompleteProfile />} />
-            <Route element={<PortalLayout title="Student" items={studentNav} />}>
-              <Route path="/student/dashboard" element={<StudentDashboard />} />
-              <Route path="/student/classes" element={<StudentExplore />} />
-              <Route path="/student/recordings/:id" element={<Watch />} />
-              <Route path="/student/payments" element={<StudentPayments />} />
-              <Route path="/student/profile" element={<StudentProfile />} />
+    <AuthProvider>
+      <Router>
+        <Suspense fallback={<Container><Loading /></Container>}>
+          <RouteEffects />
+          <Routes>
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<Home />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/classes" element={<Classes />} />
+              <Route path="/classes/:id" element={<ClassDetail />} />
+              <Route path="/schedule" element={<Schedule />} />
+              <Route path="/results" element={<Results />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
+              <Route path="/refund-policy" element={<Refunds />} />
+              <Route path="*" element={<NotFound />} />
             </Route>
-          </Route>
-          <Route element={<RequireRole role="admin" />}>
-            <Route element={<PortalLayout title="Admin" items={adminNav} />}>
-              <Route path="/admin/students" element={<AdminStudents />} />
-              <Route path="/admin/classes" element={<AdminClasses />} />
-              <Route path="/admin/courses" element={<AdminCourses />} />
-              <Route path="/admin/recordings" element={<AdminRecordings />} />
-              <Route path="/admin/payments" element={<AdminPayments />} />
-              <Route path="/admin/revenue" element={<AdminRevenue />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/forgot-password" element={<PasswordHelp key="request" />} />
+            <Route path="/reset-password" element={<PasswordHelp key="reset" reset />} />
+            <Route path="/register" element={<Register />} />
+            <Route element={<RequireRole role="student" />}>
+              <Route path="/complete-profile" element={<CompleteProfile />} />
+              <Route element={<PortalLayout title="Student" items={studentNav} />}>
+                <Route path="/student/dashboard" element={<StudentDashboard />} />
+                <Route path="/student/classes" element={<StudentExplore />} />
+                <Route path="/student/recordings/:id" element={<Watch />} />
+                <Route path="/student/payments" element={<StudentPayments />} />
+                <Route path="/student/profile" element={<StudentProfile />} />
+              </Route>
             </Route>
-          </Route>
-        </Routes>
-      </Suspense>
+            <Route element={<RequireRole role="admin" />}>
+              <Route element={<PortalLayout title="Admin" items={adminNav} />}>
+                <Route path="/admin/students" element={<AdminStudents />} />
+                <Route path="/admin/classes" element={<AdminClasses />} />
+                <Route path="/admin/courses" element={<AdminCourses />} />
+                <Route path="/admin/recordings" element={<AdminRecordings />} />
+                <Route path="/admin/payments" element={<AdminPayments />} />
+                <Route path="/admin/revenue" element={<AdminRevenue />} />
+              </Route>
+            </Route>
+          </Routes>
+        </Suspense>
+      </Router>
     </AuthProvider>
-    </Router>
   </StrictMode>,
 );

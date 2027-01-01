@@ -1,46 +1,42 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { api } from "../../../lib/api/client";
+import { Link } from "react-router-dom";
+import { useCatalogueTab } from "../../courses/components/CatalogueTabs";
+import { useClasses } from "../../courses/catalogue";
 import { formatLkr } from "../../../app/config/config";
 import { useClassAccess } from "../../courses/classAccess";
 import ClassCover from "../../../components/shared/ClassCover";
 import ClassAccessBadge from "../../courses/components/ClassAccessBadge";
-import EnrollDialog, { type EnrollTarget } from "../../enrollments/components/EnrollDialog";
+import SlipDialog, { type EnrollTarget } from "../../payments/SlipDialog";
 import RecordingsList from "../../recordings/components/RecordingsList";
-import { EmptyState } from "../../../components/shared/Section";
+import { EmptyState, Loading } from "../../../components/shared/Section";
 
 type ClassItem = EnrollTarget & { grade: string; mode: string; imageUrl: string | null };
 
 export default function Explore() {
-  const [items, setItems] = useState<ClassItem[] | null>(null);
+  const { past, tabs } = useCatalogueTab();
+  const { items, error } = useClasses(!past);
   const [sel, setSel] = useState<ClassItem | null>(null);
   const [msg, setMsg] = useState("");
   const { access, refresh } = useClassAccess();
-  const [params, setParams] = useSearchParams();
-  const past = params.get("tab") === "past";
-  const tab = (on: boolean) => `h-11 rounded-lg px-5 text-sm font-semibold ${on ? "bg-ink text-white" : "bg-white"}`;
-
-  useEffect(() => { api<{ data: ClassItem[] }>("/classes").then((r) => setItems(r.data)).catch(() => setItems([])); }, []);
 
   return (
     <div className="max-w-4xl">
       <h1 className="page-title">Explore classes</h1>
       <p className="mt-1 text-sm text-muted">Select a class to see its details, schedule and your payment status.</p>
-      <div className="mt-4 flex gap-2" role="tablist" aria-label="Class categories">
-        <button role="tab" aria-selected={!past} onClick={() => setParams({})} className={tab(!past)}>Current classes</button>
-        <button role="tab" aria-selected={past} onClick={() => setParams({ tab: "past" })} className={tab(past)}>Past lessons</button>
-      </div>
+      <div className="mt-5">{tabs}</div>
+      {!past && !items && <Loading />}
+      {error && !past && <p className="mt-5 text-brand" role="alert">Could not load classes. Please try again.</p>}
       {past && <div className="mt-6"><RecordingsList /></div>}
       {!past && msg && <p role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">{msg}</p>}
       {!past && <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {items?.length === 0 && <div className="sm:col-span-2"><EmptyState title="No classes available yet" text="Check back soon." /></div>}
+        {!error && items?.length === 0 && <div className="sm:col-span-2"><EmptyState title="No classes available yet" text="Check back soon." /></div>}
         {items?.map((c) => {
           const a = access.get(c.id);
           const needsPayment = !a || a.status === "rejected" || a.status === "expired";
           return (
             <article key={c.id} className="overflow-hidden rounded-2xl border border-line bg-white">
               <Link to={`/classes/${c.id}`} className="block hover:opacity-95" aria-label={`View details: ${c.courseTitle} — ${c.name}`}>
-                <ClassCover src={c.imageUrl} alt="" />
+                <ClassCover src={c.imageUrl} grade={c.grade} />
                 <div className="px-5 pt-5">
                   <p className="eyebrow !text-brand">{c.grade} · {c.mode}</p>
                   <h2 className="font-bold">{c.courseTitle} — {c.name}</h2>
@@ -58,7 +54,7 @@ export default function Explore() {
       </div>}
 
       {sel && (
-        <EnrollDialog batch={sel} onClose={() => setSel(null)}
+        <SlipDialog batch={sel} onClose={() => setSel(null)}
           onSubmitted={() => { setSel(null); setMsg("Slip submitted. Access starts only after an admin approves your payment."); refresh(); }} />
       )}
     </div>

@@ -1,41 +1,30 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, CalendarDays, MapPin, Video } from "lucide-react";
+import { ArrowLeft, MapPin, Video } from "lucide-react";
 import { formatLkr, isPagesPreview } from "../../../app/config/config";
-import { demoClasses } from "../demoCatalogue";
+import { useClassDetail } from "../catalogue";
+import WeeklySchedule from "../components/WeeklySchedule";
 import { useAuth } from "../../auth/auth";
 import { fmtDate, useClassAccess } from "../classAccess";
 import ClassCover from "../../../components/shared/ClassCover";
 import ClassAccessBadge from "../components/ClassAccessBadge";
-import EnrollDialog from "../../enrollments/components/EnrollDialog";
+import SlipDialog from "../../payments/SlipDialog";
 import JoinZoom from "../../live-classes/components/JoinZoom";
-import { Container } from "../../../components/shared/Section";
-
-type Detail = {
-  id: string; name: string; grade: string; mode: "physical" | "online"; location: string | null;
-  monthlyFeeMinor: number; capacity: number | null; courseTitle: string; courseDescription: string;
-  imageUrl: string | null; schedules: { weekday: number; startTime: string; endTime: string }[];
-};
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+import { Container, Loading } from "../../../components/shared/Section";
 
 export default function ClassDetail() {
   const { id } = useParams();
   const { session, me } = useAuth();
   const { access, refresh, isStudent } = useClassAccess();
-  const [c, setC] = useState<Detail | null | undefined>(undefined);
+  const c = useClassDetail(id);
   const [enrolling, setEnrolling] = useState(false);
   const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    if (isPagesPreview) return setC(demoClasses.find((item) => item.id === id) ?? null);
-    setC(undefined);
-    fetch(`/api/classes/${id}`).then((r) => (r.ok ? r.json() : null)).then(setC).catch(() => setC(null));
-  }, [id]);
-
-  if (c === undefined) return <Container><div className="h-64 animate-pulse rounded-xl bg-paper" /></Container>;
+  if (c === undefined) return <Container><Loading /></Container>;
   if (c === null) return (
     <Container>
-      <p className="font-semibold">This class could not be found.</p>
+      <h1 className="page-title">Class unavailable</h1>
+      <p className="mt-3 text-muted">This class could not be loaded. Please try again or browse other classes.</p>
       <Link to="/classes" className="mt-3 inline-block font-semibold text-brand">← Back to classes</Link>
     </Container>
   );
@@ -48,25 +37,20 @@ export default function ClassDetail() {
       <Link to="/classes" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink"><ArrowLeft size={16} />All classes</Link>
       <div className="mt-4 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <div className="overflow-hidden rounded-xl border border-line"><ClassCover src={c.imageUrl} alt={c.courseTitle} priority /></div>
+          <div className="overflow-hidden rounded-xl border border-line"><ClassCover src={c.imageUrl} alt={c.courseTitle} grade={c.grade} priority /></div>
           <p className="mt-6 eyebrow !text-brand">{c.grade} · {c.mode}</p>
-          <h1 className="page-title">{c.courseTitle}</h1>
+          <h1 className="page-title mt-2 mb-2">{c.courseTitle}</h1>
           <p className="text-muted">{c.name}</p>
           {c.courseDescription && <p className="mt-4 whitespace-pre-line">{c.courseDescription}</p>}
 
-          <h2 className="mt-8 flex items-center gap-2 font-bold"><CalendarDays size={18} aria-hidden />Weekly schedule <span className="text-xs font-normal text-muted">(Sri Lanka time)</span></h2>
-          {c.schedules.length === 0
-            ? <p className="mt-2 text-sm text-muted">The schedule will be announced soon.</p>
-            : <ul className="mt-2 divide-y divide-line rounded-lg border border-line">
-                {c.schedules.map((s, i) => <li key={i} className="flex justify-between px-4 py-3 text-sm"><span className="font-semibold">{DAYS[s.weekday]}</span><span>{s.startTime} – {s.endTime}</span></li>)}
-              </ul>}
+          <WeeklySchedule slots={c.schedules} />
 
           <p className="mt-6 flex items-center gap-2 text-sm text-muted">
             {c.mode === "online" ? <><Video size={16} aria-hidden />Online class on Zoom</> : <><MapPin size={16} aria-hidden />{c.location ?? "Venue to be announced"}</>}
           </p>
         </div>
 
-        <aside className="h-fit rounded-xl border border-line bg-white p-6 lg:sticky lg:top-24">
+        <aside className="panel h-fit p-6 lg:sticky lg:top-24">
           <p className="text-3xl font-display font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-base font-normal text-muted"> / month</span></p>
 
           {isPagesPreview && <p className="mt-4 text-sm text-muted">Enrollment is unavailable in this preview.</p>}
@@ -112,7 +96,7 @@ export default function ClassDetail() {
       </div>
 
       {enrolling && (
-        <EnrollDialog
+        <SlipDialog
           batch={{ id: c.id, name: c.name, courseTitle: c.courseTitle, monthlyFeeMinor: c.monthlyFeeMinor }}
           onClose={() => setEnrolling(false)}
           onSubmitted={() => { setEnrolling(false); setNotice("Slip submitted. Access starts only after an admin approves your payment."); refresh(); }}

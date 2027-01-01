@@ -27,7 +27,7 @@ export default function Profile() {
         </div>
         <dl className="mt-6 divide-y divide-line">
           {rows.map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-4 py-3 text-sm">
+            <div key={k} className="flex flex-wrap justify-between gap-2 py-3 text-sm">
               <dt className="text-muted">{k}</dt>
               <dd className="font-semibold">{p === undefined ? <span className="inline-block h-4 w-32 animate-pulse rounded bg-paper" /> : (v ?? "—")}</dd>
             </div>

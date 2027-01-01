@@ -1,3 +1,4 @@
+import Dialog from "../../../components/shared/Dialog";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Pencil, Plus, Trash2, Video, X } from "lucide-react";
 import { GRADES } from "@ag/shared";
@@ -147,13 +148,6 @@ function ClassDialog({ id, initial, courses, onClose, onSaved }: {
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
 
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) onClose(); };
-    document.addEventListener("keydown", key);
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", key); document.body.style.overflow = ""; };
-  }, [busy, onClose]);
-
   const setSlot = (i: number, patch: Partial<Slot>) => set("schedules", f.schedules.map((s, j) => (j === i ? { ...s, ...patch } : s)));
 
   const submit = async (e: FormEvent) => {
@@ -179,8 +173,8 @@ function ClassDialog({ id, initial, courses, onClose, onSaved }: {
   const inp = "mt-1 h-11 w-full rounded-lg border border-line px-3";
   const lbl = "block text-sm font-semibold";
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-      <form onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="class-title" className="max-h-[94vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl">
+    <Dialog labelledBy="class-title" busy={busy} onClose={onClose} wide>
+      <form onSubmit={submit} className="space-y-4 p-5 sm:p-7">
         <div className="flex items-start justify-between">
           <h2 id="class-title" className="text-lg font-display font-extrabold">{id ? "Edit class" : "New class"}</h2>
           <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-full hover:bg-paper"><X size={20} /></button>
@@ -228,14 +222,14 @@ function ClassDialog({ id, initial, courses, onClose, onSaved }: {
           <legend className="text-sm font-bold">Weekly schedule (Sri Lanka time)</legend>
           <div className="mt-2 space-y-2">
             {f.schedules.map((s, i) => (
-              <div key={i} className="flex flex-wrap items-center gap-2">
+              <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-2 rounded-xl bg-paper p-2 sm:flex sm:flex-wrap">
                 <select aria-label="Day" value={s.weekday} onChange={(e) => setSlot(i, { weekday: Number(e.target.value) })} className="h-11 rounded-lg border border-line px-2">
                   {DAYS.map((d, n) => <option key={d} value={n}>{d}</option>)}
                 </select>
-                <input aria-label="Start time" type="time" required value={s.startTime} onChange={(e) => setSlot(i, { startTime: e.target.value })} className="h-11 rounded-lg border border-line px-2" />
-                <span aria-hidden>–</span>
-                <input aria-label="End time" type="time" required value={s.endTime} onChange={(e) => setSlot(i, { endTime: e.target.value })} className="h-11 rounded-lg border border-line px-2" />
-                <button type="button" aria-label="Remove time slot" onClick={() => set("schedules", f.schedules.filter((_, j) => j !== i))} className="grid h-11 w-11 place-items-center rounded-full border border-line text-brand"><Trash2 size={16} /></button>
+                <input aria-label="Start time" type="time" required value={s.startTime} onChange={(e) => setSlot(i, { startTime: e.target.value })} className="col-span-2 h-11 rounded-lg border border-line px-2" />
+                <span className="hidden sm:inline" aria-hidden>–</span>
+                <input aria-label="End time" type="time" required value={s.endTime} onChange={(e) => setSlot(i, { endTime: e.target.value })} className="col-span-2 h-11 rounded-lg border border-line px-2" />
+                <button type="button" aria-label="Remove time slot" onClick={() => set("schedules", f.schedules.filter((_, j) => j !== i))} className="col-start-2 row-start-1 grid h-11 w-11 place-items-center rounded-full border border-line text-brand"><Trash2 size={16} /></button>
               </div>
             ))}
           </div>
@@ -253,6 +247,6 @@ function ClassDialog({ id, initial, courses, onClose, onSaved }: {
           <button type="button" onClick={onClose} disabled={busy} className="h-12 rounded-full border border-line px-5 font-semibold">Cancel</button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }

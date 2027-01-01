@@ -63,7 +63,7 @@ export default function AdminCourses() {
       <form onSubmit={create} className="mt-6 grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-2">
         <h2 className="font-bold sm:col-span-2">New course</h2>
         <div><label htmlFor="t" className="text-sm font-semibold">Title</label><input id="t" required minLength={2} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inp} /></div>
-        <div><label htmlFor="sl" className="text-sm font-semibold">Slug</label><input id="sl" required pattern="[a-z0-9-]{2,60}" placeholder="combined-maths" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className={inp} /></div>
+        <div><label htmlFor="sl" className="text-sm font-semibold">Slug</label><input id="sl" required pattern="[a-z0-9\-]{2,60}" placeholder="combined-maths" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className={inp} /></div>
         <div className="sm:col-span-2"><label htmlFor="d" className="text-sm font-semibold">Description</label><input id="d" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={inp} /></div>
         <button className="h-11 rounded-full bg-brand px-5 font-semibold text-white hover:bg-brand-hover sm:w-40">Create course</button>
       </form>

@@ -85,7 +85,7 @@ export default function AdminRecordings() {
         <label className="flex items-center gap-2 self-end pb-2 text-sm font-semibold">
           <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} />Published
         </label>
-        <div className="flex gap-3 sm:col-span-2">
+        <div className="flex flex-wrap gap-3 sm:col-span-2">
           <button className="h-11 rounded-full bg-brand px-5 font-semibold text-white hover:bg-brand-hover">{editing ? "Save changes" : "Add lesson"}</button>
           {editing && <button type="button" onClick={() => { setEditing(null); setForm(empty); }} className="h-11 rounded-full border border-line px-5 font-semibold">Cancel</button>}
         </div>
@@ -99,7 +99,7 @@ export default function AdminRecordings() {
               <p className="font-semibold">{r.title} <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-semibold ${r.published ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-700"}`}>{r.published ? "Published" : "Draft"}</span></p>
               <p className="text-sm text-muted">{[r.grade, r.batchName, r.topic, r.recordedOn].filter(Boolean).join(" · ") || "No class"} · {formatLkr(r.priceMinor)}</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button onClick={() => edit(r)} className="h-10 rounded-full border border-line px-3 text-sm font-semibold">Edit</button>
               <button onClick={() => toggle(r)} className="h-10 rounded-full border border-line px-3 text-sm font-semibold">{r.published ? "Unpublish" : "Publish"}</button>
               <button onClick={() => remove(r)} className="h-10 rounded-full bg-brand px-3 text-sm font-semibold text-white">Delete</button>

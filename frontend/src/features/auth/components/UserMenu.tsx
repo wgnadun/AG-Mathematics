@@ -35,7 +35,7 @@ export default function UserMenu() {
   useEffect(() => {
     if (!open) return;
     const click = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); ref.current?.querySelector("button")?.focus(); } };
     document.addEventListener("mousedown", click);
     document.addEventListener("keydown", key);
     return () => { document.removeEventListener("mousedown", click); document.removeEventListener("keydown", key); };
@@ -43,22 +43,24 @@ export default function UserMenu() {
 
   const item = "flex items-center gap-2 px-4 py-2.5 text-sm font-semibold hover:bg-paper";
   return (
-    <div ref={ref} className="relative">
-      <button onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}
+    <div ref={ref} className="relative" onBlur={(e) => {
+      if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+    }}>
+      <button onClick={() => setOpen(!open)} aria-label={"Account for " + acc.name} aria-expanded={open}
         className="flex h-11 items-center gap-2 rounded-full border border-line py-1 pl-1 pr-3 hover:bg-paper">
         <Avatar name={acc.name} src={acc.avatar} />
         <span className="hidden max-w-32 truncate text-sm font-semibold sm:block">{acc.name}</span>
         <ChevronDown size={16} aria-hidden />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-line bg-white shadow-lg">
+        <div className="pop-in absolute -right-12 sm:right-0 mt-2 w-64 overflow-hidden rounded-xl border border-line bg-white shadow-lg">
           <div className="border-b border-line px-4 py-3">
             <p className="truncate font-semibold">{acc.name}</p>
             <p className="truncate text-xs text-muted">{acc.email}</p>
           </div>
-          <Link role="menuitem" to={acc.home} onClick={() => setOpen(false)} className={item}><LayoutDashboard size={16} />{acc.isAdmin ? "Admin dashboard" : "My dashboard"}</Link>
-          {acc.profile && <Link role="menuitem" to={acc.profile} onClick={() => setOpen(false)} className={item}><User size={16} />My profile</Link>}
-          <button role="menuitem" onClick={async () => { setOpen(false); await signOut(); nav("/"); }} className={`${item} w-full text-brand`}><LogOut size={16} />Log out</button>
+          <Link to={acc.home} onClick={() => setOpen(false)} className={item}><LayoutDashboard size={16} />{acc.isAdmin ? "Admin dashboard" : "My dashboard"}</Link>
+          {acc.profile && <Link to={acc.profile} onClick={() => setOpen(false)} className={item}><User size={16} />My profile</Link>}
+          <button onClick={async () => { setOpen(false); await signOut(); nav("/"); }} className={`${item} w-full text-brand`}><LogOut size={16} />Log out</button>
         </div>
       )}
     </div>

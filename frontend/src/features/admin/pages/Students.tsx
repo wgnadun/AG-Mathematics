@@ -1,3 +1,4 @@
+import Dialog from "../../../components/shared/Dialog";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Plus, Search, Trash2, X } from "lucide-react";
 import { GRADES } from "@ag/shared";
@@ -96,13 +97,6 @@ function AddStudent({ onClose, onDone }: { onClose: () => void; onDone: (m: stri
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) onClose(); };
-    document.addEventListener("keydown", key);
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", key); document.body.style.overflow = ""; };
-  }, [busy, onClose]);
-
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr(""); setBusy(true);
     try {
@@ -114,8 +108,8 @@ function AddStudent({ onClose, onDone }: { onClose: () => void; onDone: (m: stri
   const inp = "mt-1 h-12 w-full rounded-lg border border-line px-3";
   const lbl = "block text-sm font-semibold";
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-      <form onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="add-title" className="max-h-[92vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl">
+    <Dialog labelledBy="add-title" busy={busy} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4 p-5 sm:p-7">
         <div className="flex items-start justify-between">
           <h2 id="add-title" className="text-lg font-display font-extrabold">Add student</h2>
           <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-full hover:bg-paper"><X size={20} /></button>
@@ -144,6 +138,6 @@ function AddStudent({ onClose, onDone }: { onClose: () => void; onDone: (m: stri
           <button type="button" onClick={onClose} disabled={busy} className="h-12 rounded-full border border-line px-5 font-semibold">Cancel</button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }

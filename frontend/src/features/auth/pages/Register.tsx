@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { GRADES } from "@ag/shared";
 import AuthShell from "./AuthShell";
-import { supabase } from "../../../lib/supabase/client";
+import { accountRedirect, dashboardPath, supabase } from "../../../lib/supabase/client";
 import GoogleButton from "../components/GoogleButton";
 
 const schema = z.object({
@@ -22,25 +22,34 @@ type In = z.input<typeof schema>;
 type Out = z.output<typeof schema>;
 
 export default function Register() {
+  const navigate = useNavigate();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<In, unknown, Out>({ resolver: zodResolver(schema) });
-  const input = "h-12 w-full rounded-lg border border-line px-3 focus:outline-2 focus:outline-brand";
 
   const onSubmit = async (v: Out) => {
     if (!supabase) return setMsg({ ok: false, text: "Registration is not available yet." });
-    const { error } = await supabase.auth.signUp({
-      email: v.email, password: v.password,
-      // Profile is created server-side from this metadata on first login (Phase 3).
-      options: { data: { full_name: v.fullName, phone: v.phone, school: v.school, grade: v.grade, consent_at: new Date().toISOString() } },
-    });
-    setMsg(error ? { ok: false, text: "Could not create the account. Please check your details." } : { ok: true, text: "Account created. Check your email to verify, then log in." });
+    setMsg(null);
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: v.email, password: v.password,
+        options: {
+          emailRedirectTo: accountRedirect,
+          data: { full_name: v.fullName, phone: v.phone, school: v.school, grade: v.grade, consent_at: new Date().toISOString() },
+        },
+      });
+      if (error) return setMsg({ ok: false, text: error.status === 429 ? "Please wait a few minutes before trying again." : "Could not create the account. Check your details or try again later." });
+      if (data.session) return navigate(dashboardPath, { replace: true });
+      setMsg({ ok: true, text: "Check your email for a confirmation link to finish signing up." });
+    } catch {
+      setMsg({ ok: false, text: "Could not reach the sign-in service. Please try again later." });
+    }
   };
 
   const field = (id: keyof In, label: string, type = "text", extra = {}) => (
     <div>
       <label htmlFor={id} className="mb-1 block text-sm font-semibold">{label}</label>
-      <input id={id} type={type} className={input} {...register(id as never)} {...extra} />
-      {errors[id] && <p role="alert" className="mt-1 text-sm text-brand">{String(errors[id]?.message)}</p>}
+      <input id={id} type={type} className="field" aria-invalid={!!errors[id]} aria-describedby={errors[id] && id + "-error"} {...register(id)} {...extra} />
+      {errors[id] && <p id={id + "-error"} role="alert" className="mt-1 text-sm text-brand">{String(errors[id]?.message)}</p>}
     </div>
   );
 
@@ -54,19 +63,19 @@ export default function Register() {
         {field("school", "School (optional)")}
         <div>
           <label htmlFor="grade" className="mb-1 block text-sm font-semibold">Grade</label>
-          <select id="grade" defaultValue="" className={input} {...register("grade")}>
+          <select id="grade" defaultValue="" className="field" aria-invalid={!!errors.grade} aria-describedby={errors.grade && "grade-error"} {...register("grade")}>
             <option value="" disabled>Select your grade…</option>
             {GRADES.map((g) => <option key={g} value={g}>{g}</option>)}
           </select>
-          {errors.grade && <p role="alert" className="mt-1 text-sm text-brand">{errors.grade.message}</p>}
+          {errors.grade && <p id="grade-error" role="alert" className="mt-1 text-sm text-brand">{errors.grade.message}</p>}
         </div>
         {field("password", "Password", "password", { autoComplete: "new-password" })}
         {field("confirm", "Confirm password", "password", { autoComplete: "new-password" })}
         <label className="flex items-start gap-3 text-sm">
-          <input type="checkbox" className="mt-1 h-5 w-5 accent-brand" {...register("consent")} />
+          <input type="checkbox" className="mt-1 h-5 w-5 accent-brand" aria-invalid={!!errors.consent} aria-describedby={errors.consent && "consent-error"} {...register("consent")} />
           <span>I agree to the <Link to="/privacy" className="font-semibold text-brand">Privacy Policy</Link> and <Link to="/terms" className="font-semibold text-brand">Terms</Link>.</span>
         </label>
-        {errors.consent && <p role="alert" className="text-sm text-brand">{errors.consent.message}</p>}
+        {errors.consent && <p id="consent-error" role="alert" className="text-sm text-brand">{errors.consent.message}</p>}
         {msg && <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-green-700" : "text-brand"}`}>{msg.text}</p>}
         <button disabled={isSubmitting} className="h-12 w-full rounded-full bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{isSubmitting ? "Creating…" : "Create account"}</button>
         <p className="text-center text-sm text-muted">Already registered? <Link to="/login" className="font-semibold text-brand">Log in</Link></p>

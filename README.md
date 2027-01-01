@@ -6,6 +6,17 @@ Stack: React/Vite/TS/Tailwind · Hono on Cloudflare Workers · Neon Postgres + D
 
 Layout: `frontend/` (SPA), `backend/` (Worker API), `shared/` (contracts). Run `pnpm install`, then `pnpm dev`.
 
+## Google and email sign-in
+
+Use the regular frontend with a running Worker. A static preview deliberately disables accounts. Check that `/api/health` on the frontend returns JSON with `ok` set to true.
+
+1. Use the same active Supabase project for both services. Set `VITE_SUPABASE_URL` and its matching browser publishable key in `frontend/.env.local`. Set `SUPABASE_URL` to the same origin without a trailing slash in `backend/.dev.vars`. Restart both services after changing these files.
+2. In Google Cloud, register the callback shown on the Supabase Google provider page as an authorized redirect URI for a web OAuth client. For a standard project it ends in `/auth/v1/callback`. Enable Google in Supabase Auth and enter the Google client ID and secret there. Keep the secret out of Vite.
+3. In Supabase Auth URL Configuration, set the site URL and allow the exact frontend URLs for `/student/dashboard` and `/reset-password` on each origin you use. For example, when running Vite at `http://127.0.0.1:32456`, allow `http://127.0.0.1:32456/student/dashboard` and `http://127.0.0.1:32456/reset-password`. Use the same hostname and port in the browser.
+4. If the project hostname fails DNS resolution, check the project status and URL in Supabase. If authentication succeeds but the account fails to load, check the Worker's Supabase issuer, JWKS endpoint and database connection. The Worker uses the Supabase user ID to locate the local account.
+
+See the [Supabase Google setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) and [redirect URL settings](https://supabase.com/docs/guides/auth/redirect-urls).
+
 ## Vercel
 
 In [Vercel New Project](https://vercel.com/new), import `wgnadun/AG-Mathematics` with the root directory set to `.` and the framework preset set to **Other**. Leave the install, build and output overrides off. `vercel.ts` builds the frontend into the repository's root `dist/` directory. Direct links such as `/classes` work on refresh. GitHub Pages and Cloudflare continue to use `frontend/dist`.
@@ -20,7 +31,7 @@ To connect a deployed Cloudflare Worker, set all three variables in Vercel for t
 | `VITE_SUPABASE_URL` | Supabase project URL used by the Worker |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase browser publishable key |
 
-Vercel forwards `/api/*` to the Worker. Keep database credentials and R2 bindings on Cloudflare. Set the Supabase Auth site URL to the production site and allow its `/student/dashboard` redirect for Google sign-in.
+Vercel forwards `/api/*` to the Worker. Keep database credentials and R2 bindings on Cloudflare. Set the Supabase Auth site URL to the production site and allow its `/student/dashboard` redirect for Google sign-in. Add the deployed site's `/reset-password` URL to the Supabase redirect allowlist for email password recovery.
 
 ## GitHub Pages
 

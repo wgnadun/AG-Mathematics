@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
-import { LogIn, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { ArrowUpRight, Menu, UserRound, X } from "lucide-react";
 import { BRAND, LOGO_SRC, isPagesPreview } from "../app/config/config";
 import { useAuth } from "../features/auth/auth";
 import UserMenu, { useAccount } from "../features/auth/components/UserMenu";
@@ -12,53 +12,55 @@ const links = [
 
 export default function PublicLayout() {
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const { pathname } = useLocation();
   const { session } = useAuth();
   const acc = useAccount();
-  const linkCls = ({ isActive }: { isActive: boolean }) =>
-    `rounded-md px-3 py-2 text-sm ${isActive ? "font-semibold text-ink" : "text-muted hover:text-ink"}`;
+  useEffect(() => { setOpen(false); }, [pathname]);
+
   return (
-    <div className="flex min-h-screen flex-col">
-      {isPagesPreview && <p className="bg-ink px-4 py-2 text-center text-sm text-white">Demo preview · Browse sample classes and lessons. Sign-in, payments and messaging are disabled.</p>}
-      <header className="sticky top-0 z-30 bg-cream/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link to="/" aria-label={`${BRAND.name} - home`}><img src={LOGO_SRC} alt={BRAND.name} className="h-10 w-auto md:h-11" /></Link>
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
-            {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={linkCls}>{label}</NavLink>)}
-            <div className="ml-2">
-              {session ? <UserMenu /> : (
-                <div className="flex items-center gap-2">
-                  <Link to="/login" className="pill pill-outline !h-10 !px-4"><LogIn size={16} />Student Login</Link>
-                  <Link to="/classes" className="pill pill-solid !h-10 !px-4">Join Classes</Link>
-                </div>
-              )}
-            </div>
+    <div className="flex min-h-dvh flex-col">
+      <a href="#content" onClick={(e) => {
+        e.preventDefault();
+        document.getElementById("content")?.focus();
+      }} className="fixed -top-24 left-4 z-50 rounded-lg bg-ink p-3 text-white focus:top-4">Skip to content</a>
+      {isPagesPreview && <p className="bg-ink px-4 py-2 text-center text-xs text-white">Demo preview · Sample classes and lessons only. Sign-in, payments and messaging are disabled.</p>}
+      <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur-md"
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+        onKeyDown={(e) => { if (e.key === "Escape" && open) { setOpen(false); toggle.current?.focus(); } }}>
+        <div className="wrap flex h-18 items-center justify-between gap-3 lg:h-21">
+          <Link to="/" aria-label={BRAND.name + " home"} onClick={() => setOpen(false)}>
+            <img src={LOGO_SRC} alt={BRAND.name} className="w-35 sm:w-42 aspect-[490/150] object-contain" />
+          </Link>
+          <nav className="hidden gap-[clamp(1.2rem,2.2vw,2.35rem)] lg:flex" aria-label="Main">
+            {links.map(([to, label]) => <NavLink key={to} to={to} className="nav-item">{label}</NavLink>)}
           </nav>
-          <button className="grid h-11 w-11 place-items-center md:hidden" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? <X /> : <Menu />}
-          </button>
-        </div>
-        {open && (
-          <nav className="flex flex-col border-t border-line bg-cream px-4 py-2 md:hidden" aria-label="Mobile">
-            {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={linkCls} onClick={() => setOpen(false)}>{label}</NavLink>)}
-            {session ? (
-              <>
-                <Link to={acc.home} onClick={() => setOpen(false)} className="pill my-1 bg-ink text-white">{acc.name} · Dashboard</Link>
-              </>
-            ) : (
-              <Link to="/login" onClick={() => setOpen(false)} className="pill pill-solid my-2">Student Login</Link>
-            )}
-          </nav>
-        )}
-      </header>
-      <main className="flex-1"><Outlet /></main>
-      <footer className="bg-ink text-white/70">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 text-sm md:flex-row md:justify-between">
-          <p>© {new Date().getFullYear()} {BRAND.name}</p>
-          <div className="flex flex-wrap gap-4">
-            <Link to="/privacy" className="hover:text-white">Privacy</Link>
-            <Link to="/terms" className="hover:text-white">Terms</Link>
-            <Link to="/refund-policy" className="hover:text-white">Payment &amp; Refunds</Link>
+          <div className="flex items-center gap-2 md:gap-5 xl:gap-7">
+            {session ? <UserMenu /> : <>
+              <Link to="/login" className="text-link hidden sm:flex"><UserRound size={18} />Student Login</Link>
+              <Link to="/classes" className="pill hidden min-h-11 bg-ink px-5 text-sm text-white hover:bg-brand sm:flex">Join Classes <ArrowUpRight size={17} /></Link>
+            </>}
+            <button ref={toggle} className="grid size-11 place-items-center rounded-full border border-line lg:hidden" aria-label="Toggle menu" aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen(!open)}>
+              {open ? <X /> : <Menu />}
+            </button>
           </div>
+        </div>
+        <nav id="mobile-nav" hidden={!open} className="pop-in absolute inset-x-0 max-h-[75dvh] overflow-y-auto border-t border-line bg-white pb-4 shadow-lg lg:hidden" aria-label="Mobile">
+          <div className="wrap flex flex-col items-start" onClick={() => setOpen(false)}>
+            {links.map(([to, label]) => <NavLink key={to} to={to} className="nav-item">{label}</NavLink>)}
+            <Link to={session ? acc.home : "/login"} className="pill pill-solid mt-2 w-full">{session ? "My Dashboard" : "Student Login"}</Link>
+          </div>
+        </nav>
+      </header>
+      <main id="content" key={pathname} tabIndex={-1} className="page-in flex-1 focus:outline-none"><Outlet /></main>
+      <footer className="border-t border-line bg-white">
+        <div className="wrap flex flex-wrap items-center justify-between gap-6 py-9 text-sm text-muted">
+          <p>© {new Date().getFullYear()} {BRAND.name}</p>
+          <nav className="flex flex-wrap gap-5 font-medium *:hover:text-brand" aria-label="Policies">
+            <Link to="/privacy">Privacy</Link>
+            <Link to="/terms">Terms</Link>
+            <Link to="/refund-policy">Payment &amp; Refunds</Link>
+          </nav>
         </div>
       </footer>
     </div>

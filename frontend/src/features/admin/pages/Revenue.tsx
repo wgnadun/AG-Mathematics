@@ -104,7 +104,7 @@ export default function AdminRevenue() {
             <option value="">All grades</option>{GRADES.map((g) => <option key={g}>{g}</option>)}
           </select></label>
         <label className="min-w-0 text-xs font-semibold text-muted">Class
-          <select className={`${sel} mt-1 block max-w-64`} value={batchId} onChange={(e) => setBatchId(e.target.value)}>
+          <select className={`${sel} mt-1 block max-w-full sm:max-w-64`} value={batchId} onChange={(e) => setBatchId(e.target.value)}>
             <option value="">All classes</option>
             {classOptions.map((b) => <option key={b.id} value={b.id}>{b.grade} · {b.courseTitle} — {b.name}</option>)}
           </select></label>
@@ -113,7 +113,7 @@ export default function AdminRevenue() {
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-brand">Could not refresh. Showing the previous results.</p>}
 
-      <div className={`mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 ${loading ? "opacity-60" : ""}`} aria-busy={loading}>
+      <div className={`mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4 ${loading ? "opacity-60" : ""}`} aria-busy={loading}>
         <Tile label="Selected period" value={formatLkr(data.periodMinor)} note={`${monthLabel(data.range.from)} – ${monthLabel(data.range.to)} · ${data.periodCount} payment${data.periodCount === 1 ? "" : "s"}`} />
         <Tile label="This month" value={formatLkr(data.thisMonthMinor)} note={change === null ? "No revenue last month" : `${change >= 0 ? "+" : ""}${change}% vs last month`} />
         <Tile label="Last month" value={formatLkr(data.lastMonthMinor)} />
@@ -126,14 +126,14 @@ export default function AdminRevenue() {
           <span className="flex items-center gap-1"><i className="inline-block h-3 w-3 rounded-sm bg-brand" />Monthly classes</span>
           <span className="flex items-center gap-1"><i className="inline-block h-3 w-3 rounded-sm bg-ink" />Past lessons</span>
         </div>
-        <div className="mt-4 flex h-48 items-end gap-1.5 sm:gap-2" role="img" aria-label="Revenue per month, see the table below for values">
+        <div className="mt-4 flex h-48 items-end gap-px overflow-x-auto sm:gap-1" role="img" aria-label="Revenue per month, see the table below for values">
           {data.series.map((p) => (
-            <div key={p.month} className="flex h-full flex-1 flex-col items-center justify-end" title={`${monthLabel(p.month)}: ${formatLkr(p.totalMinor)}`}>
+            <div key={p.month} className="flex h-full min-w-1 flex-1 flex-col items-center justify-end" title={`${monthLabel(p.month)}: ${formatLkr(p.totalMinor)}`}>
               <div className="flex w-full flex-col justify-end" style={{ height: `${(p.totalMinor / max) * 100}%` }}>
                 <div className="w-full bg-ink" style={{ flexGrow: p.recordingMinor }} />
                 <div className="w-full rounded-t-sm bg-brand" style={{ flexGrow: p.monthlyMinor }} />
               </div>
-              {data.series.length <= 18 && <span className="mt-1 text-[10px] text-muted">{monthLabel(p.month).split(" ")[0]}</span>}
+              {data.series.length <= 18 && <span className="mt-1 hidden text-[10px] sm:block sm:whitespace-nowrap text-muted">{monthLabel(p.month).split(" ")[0]}</span>}
             </div>
           ))}
         </div>

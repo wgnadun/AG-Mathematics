@@ -29,8 +29,9 @@ export const requireAuth: MiddlewareHandler<AppEnv> = createMiddleware<AppEnv>(a
   let sub: string;
   let email: string;
   try {
-    const { payload } = await jwtVerify(header.slice(7), jwks(c.env.SUPABASE_URL), {
-      issuer: `${c.env.SUPABASE_URL}/auth/v1`,
+    const origin = c.env.SUPABASE_URL.trim().replace(/\/+$/, "");
+    const { payload } = await jwtVerify(header.slice(7), jwks(origin), {
+      issuer: `${origin}/auth/v1`,
       audience: "authenticated",
     });
     if (!payload.sub || typeof payload.email !== "string") throw new Error("bad claims");
@@ -47,9 +48,12 @@ export const requireAuth: MiddlewareHandler<AppEnv> = createMiddleware<AppEnv>(a
     const [row] = await db
       .select({ role: schema.users.role, deletedAt: schema.users.deletedAt })
       .from(schema.users).where(eq(schema.users.id, sub));
+    // An email conflict with a different auth ID must not create a session
+    // without a matching local account or attach it to the other user's data.
+    if (!row) return c.json({ error: "account_conflict" }, 409);
     // Removed by an admin: block even if the (still unexpired) token is valid.
-    if (row?.deletedAt) return c.json({ error: "account_removed" }, 403);
-    c.set("user", { id: sub, email, role: row?.role ?? "student" });
+    if (row.deletedAt) return c.json({ error: "account_removed" }, 403);
+    c.set("user", { id: sub, email, role: row.role });
   } finally {
     c.executionCtx.waitUntil(close());
   }

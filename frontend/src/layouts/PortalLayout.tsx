@@ -1,33 +1,51 @@
-import { NavLink, Outlet, Link } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { useRef, useState } from "react";
+import { NavLink, Outlet, Link, useLocation } from "react-router-dom";
+import { LogOut, Menu, X, LayoutDashboard, Library, Receipt, UserRound, Users, BookOpen, CalendarDays, ChartColumn, MonitorPlay } from "lucide-react";
 import { useAuth } from "../features/auth/auth";
 import { BRAND, LOGO_SRC } from "../app/config/config";
+
+const icons = {
+  dashboard: LayoutDashboard, classes: CalendarDays, payments: Receipt, profile: UserRound,
+  students: Users, courses: BookOpen, recordings: MonitorPlay, revenue: ChartColumn,
+};
 
 export type NavItem = { to: string; label: string };
 
 export default function PortalLayout({ title, items }: { title: string; items: NavItem[] }) {
   const { me, signOut } = useAuth();
-  const cls = ({ isActive }: { isActive: boolean }) =>
-    `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${isActive ? "bg-brand text-white" : "text-muted hover:bg-paper hover:text-ink"}`;
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const { pathname } = useLocation();
   return (
-    <div className="min-h-screen bg-cream md:grid md:grid-cols-[240px_1fr]">
-      <aside className="border-b border-line bg-white md:border-b-0 md:border-r">
-        <div className="flex items-center justify-between px-4 py-3">
-          <Link to="/" className="flex min-w-0 items-center gap-3" aria-label={`${BRAND.name} - home`}>
-            <img src={LOGO_SRC} alt="" className="h-8 w-auto shrink-0" />
-            <span className="eyebrow truncate border-l border-line pl-3 !text-ink">{title}</span>
-          </Link>
-          <button onClick={signOut} className="grid h-11 w-11 place-items-center md:hidden" aria-label="Log out"><LogOut size={18} /></button>
+    <div className="min-h-dvh lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
+      <aside className="border-b border-line bg-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-auto lg:border-r lg:border-b-0"
+        onKeyDown={e => { if (e.key === "Escape") { setOpen(false); toggle.current?.focus(); } }}>
+        <div className="flex items-center justify-between px-5 py-4 lg:p-7">
+          <Link to="/" aria-label={BRAND.name + " home"}><img src={LOGO_SRC} alt="" className="w-36 lg:w-42" /></Link>
+          <button className="grid size-11 place-items-center lg:hidden" ref={toggle} aria-label="Toggle navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? <X /> : <Menu />}
+          </button>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible" aria-label={`${title} navigation`}>
-          {items.map((i) => <NavLink key={i.to} to={i.to} className={cls}>{i.label}</NavLink>)}
-        </nav>
-        <div className="hidden px-4 py-4 text-xs text-muted md:block">
-          <p className="truncate">{me?.email}</p>
-          <button onClick={signOut} className="mt-2 inline-flex items-center gap-2 font-semibold text-ink hover:text-brand"><LogOut size={14} />Log out</button>
+        <div className={(open ? "flex" : "hidden") + " flex-1 flex-col p-4 pt-0 lg:flex"}>
+          <p className="eyebrow mb-4 px-3">{title} portal</p>
+          <nav className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-1" aria-label={title + " navigation"}>
+            {items.map(({ to, label }) => {
+              const Icon = icons[to.split("/").pop() as keyof typeof icons] ?? Library;
+              return (
+                <NavLink key={to} to={to} onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-paper aria-[current=page]:bg-red-50 aria-[current=page]:text-brand">
+                  <Icon size={18} className="shrink-0" />{label}
+                </NavLink>
+              );
+            })}
+          </nav>
+          <div className="mt-auto p-3 pt-7 text-sm">
+            <p className="truncate text-muted">{me?.email}</p>
+            <button onClick={signOut} className="inline-flex min-h-11 items-center gap-2 font-semibold hover:text-brand"><LogOut size={16} />Log out</button>
+          </div>
         </div>
       </aside>
-      <main className="p-4 md:p-8"><Outlet /></main>
+      <main key={pathname} tabIndex={-1} className="page-in p-4 py-8 focus:outline-none sm:p-8 xl:p-12 [&>div]:mx-auto"><Outlet /></main>
     </div>
   );
 }

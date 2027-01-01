@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -26,7 +26,7 @@ export default function CompleteProfile() {
   const [existing, setExisting] = useState(false);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<In, unknown, Out>({
     resolver: zodResolver(schema),
-    defaultValues: { fullName: (session?.user.user_metadata?.full_name as string) ?? "" },
+    defaultValues: { fullName: session?.user.user_metadata?.full_name ?? session?.user.user_metadata?.name ?? "" },
   });
   // Reuse what is already saved so existing students only have to choose a grade.
   useEffect(() => {
@@ -43,7 +43,6 @@ export default function CompleteProfile() {
       .catch(() => {});
   }, [reset]);
 
-  const input = "h-12 w-full rounded-lg border border-line px-3 focus:outline-2 focus:outline-brand";
 
   const onSubmit = async (v: Out) => {
     setError("");
@@ -57,8 +56,8 @@ export default function CompleteProfile() {
   const field = (id: "fullName" | "phone" | "school", label: string, type = "text") => (
     <div>
       <label htmlFor={id} className="mb-1 block text-sm font-semibold">{label}</label>
-      <input id={id} type={type} className={input} {...register(id)} />
-      {errors[id] && <p role="alert" className="mt-1 text-sm text-brand">{String(errors[id]?.message)}</p>}
+      <input id={id} type={type} className="field" aria-invalid={!!errors[id]} aria-describedby={errors[id] && id + "-error"} {...register(id)} />
+      {errors[id] && <p id={id + "-error"} role="alert" className="mt-1 text-sm text-brand">{String(errors[id]?.message)}</p>}
     </div>
   );
 
@@ -70,21 +69,21 @@ export default function CompleteProfile() {
         {field("school", "School (optional)")}
         <div>
           <label htmlFor="grade" className="mb-1 block text-sm font-semibold">Grade</label>
-          <select id="grade" defaultValue="" className={input} {...register("grade")}>
+          <select id="grade" defaultValue="" className="field" aria-invalid={!!errors.grade} aria-describedby={errors.grade && "grade-error"} {...register("grade")}>
             <option value="" disabled>Select your grade…</option>
             {GRADES.map((g) => <option key={g} value={g}>{g}</option>)}
           </select>
-          {errors.grade && <p role="alert" className="mt-1 text-sm text-brand">{errors.grade.message}</p>}
+          {errors.grade && <p id="grade-error" role="alert" className="mt-1 text-sm text-brand">{errors.grade.message}</p>}
         </div>
         {existing ? (
           <input type="checkbox" className="hidden" tabIndex={-1} aria-hidden {...register("consent")} />
         ) : (
           <label className="flex items-start gap-3 text-sm">
-            <input type="checkbox" className="mt-1 h-5 w-5 accent-brand" {...register("consent")} />
-            <span>I agree to the Privacy Policy and Terms.</span>
+            <input type="checkbox" className="mt-1 h-5 w-5 accent-brand" aria-invalid={!!errors.consent} aria-describedby={errors.consent && "consent-error"} {...register("consent")} />
+            <span>I agree to the <Link className="font-semibold text-brand" to="/privacy">Privacy Policy</Link> and <Link className="font-semibold text-brand" to="/terms">Terms</Link>.</span>
           </label>
         )}
-        {errors.consent && <p role="alert" className="text-sm text-brand">{errors.consent.message}</p>}
+        {errors.consent && <p id="consent-error" role="alert" className="text-sm text-brand">{errors.consent.message}</p>}
         {error && <p role="alert" className="text-sm text-brand">{error}</p>}
         <button disabled={isSubmitting} className="h-12 w-full rounded-full bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{isSubmitting ? "Saving…" : "Continue"}</button>
       </form>

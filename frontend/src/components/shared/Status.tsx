@@ -9,5 +9,5 @@ const styles: Record<string, string> = {
 const labels: Record<string, string> = { pending: "Pending", approved: "Approved", rejected: "Rejected", cancelled: "Cancelled", active: "Active", expired: "Expired" };
 
 export default function Status({ value }: { value: string }) {
-  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${styles[value] ?? "bg-gray-200"}`}>{labels[value] ?? value}</span>;
+  return <span className={`inline-flex shrink-0 justify-center rounded-full px-2.5 py-1 text-xs font-semibold ${styles[value] ?? "bg-gray-200"}`}>{labels[value] ?? value}</span>;
 }

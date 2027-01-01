@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PlayCircle } from "lucide-react";
+import ClassCover from "../../../components/shared/ClassCover";
 import { api } from "../../../lib/api/client";
 import { formatLkr, isPagesPreview } from "../../../app/config/config";
 import { demoRecordings } from "../../courses/demoCatalogue";
 import { useAuth } from "../../auth/auth";
-import { EmptyState } from "../../../components/shared/Section";
-import BuyRecordingDialog, { type BuyTarget } from "./BuyRecordingDialog";
+import { EmptyState, Loading } from "../../../components/shared/Section";
+import SlipDialog, { type BuyTarget } from "../../payments/SlipDialog";
 
 type Recording = {
   id: string; title: string; topic: string | null; recordedOn: string | null; priceMinor: number;
@@ -45,15 +45,15 @@ export default function RecordingsList({ grade = "all" }: { grade?: string }) {
   return (
     <>
       {notice && <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
-      {items === null && <div className="h-32 animate-pulse rounded-xl bg-paper" />}
+      {items === null && <Loading />}
       {error && <EmptyState title="Past lessons are unavailable right now" text="The server could not be reached. Please try again shortly." />}
-      {items && !error && shown.length === 0 && <EmptyState title="No past lessons yet" text="Recorded lessons will appear here." />}
+      {items && !error && shown.length === 0 && <EmptyState title="No past lessons found" text={items.length ? "Choose another grade to see more lessons." : "Recorded lessons will appear here."} />}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((r) => {
           const a = access.get(r.id);
           return (
             <article key={r.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
-              <div className="grid aspect-video place-items-center bg-ink text-white/80"><PlayCircle size={40} aria-hidden /></div>
+              <ClassCover recording grade={r.grade ?? undefined} />
               <div className="flex flex-1 flex-col p-5">
                 <p className="eyebrow !text-brand">
                   {[r.grade, r.courseTitle].filter(Boolean).join(" · ") || "Past lesson"}
@@ -61,7 +61,7 @@ export default function RecordingsList({ grade = "all" }: { grade?: string }) {
                 <h2 className="mt-1 text-lg font-bold">{r.title}</h2>
                 {r.topic && <p className="text-sm text-muted">{r.topic}</p>}
                 {r.recordedOn && <p className="mt-1 text-xs text-muted">{new Date(r.recordedOn).toLocaleDateString("en-LK", { day: "numeric", month: "short", year: "numeric" })}</p>}
-                <p className="mt-4 text-xl font-display font-extrabold">{formatLkr(r.priceMinor)}</p>
+                <p className="mt-auto pt-4 text-xl font-display font-extrabold">{formatLkr(r.priceMinor)}</p>
 
                 <div className="mt-3 space-y-2">
                   {!isPagesPreview && !me && <Link to="/login" className="block h-11 rounded-full bg-brand text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-brand-hover">Log in to buy</Link>}
@@ -83,7 +83,7 @@ export default function RecordingsList({ grade = "all" }: { grade?: string }) {
       </div>
 
       {buying && (
-        <BuyRecordingDialog rec={buying} onClose={() => setBuying(null)}
+        <SlipDialog rec={buying} onClose={() => setBuying(null)}
           onSubmitted={() => { setBuying(null); setNotice("Slip submitted. You can watch the lesson after an admin approves your payment."); refresh(); }} />
       )}
     </>
