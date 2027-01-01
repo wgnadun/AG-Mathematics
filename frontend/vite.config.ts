@@ -13,6 +13,11 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  // `wrangler dev` (backend/) serves the API on 8787
-  server: { proxy: { "/api": "http://127.0.0.1:8787" } },
+  // Keep the browser origin aligned with the Supabase redirect allowlist.
+  server: {
+    host: "127.0.0.1",
+    port: 32456,
+    strictPort: true,
+    proxy: { "/api": "http://127.0.0.1:8787" },
+  },
 }));

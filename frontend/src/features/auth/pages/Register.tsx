@@ -39,7 +39,7 @@ export default function Register() {
       });
       if (error) return setMsg({ ok: false, text: error.status === 429 ? "Please wait a few minutes before trying again." : "Could not create the account. Check your details or try again later." });
       if (data.session) return navigate(dashboardPath, { replace: true });
-      setMsg({ ok: true, text: "Check your email for a confirmation link to finish signing up." });
+      setMsg({ ok: true, text: "Check your email and open the confirmation link in this browser to finish signing up." });
     } catch {
       setMsg({ ok: false, text: "Could not reach the sign-in service. Please try again later." });
     }

@@ -26,7 +26,7 @@ export default function PasswordHelp({ reset = false }: { reset?: boolean }) {
       subtitle={reset ? "Use at least 8 characters." : "Enter your account email to request a password reset link."}>
       {state === "done" ? (
         <p role="status" className="rounded-xl bg-green-50 p-4 text-green-800">
-          {reset ? "Your password has been changed." : "If this email is registered, look for a reset link in your inbox."}
+          {reset ? "Your password has been changed." : "If this email is registered, open the reset link from your inbox in this browser."}
         </p>
       ) : reset && loading ? <Loading /> : reset && !session ? (
         <p role="alert">This reset link is missing or expired. <Link className="text-brand" to="/forgot-password">Request a new link</Link></p>

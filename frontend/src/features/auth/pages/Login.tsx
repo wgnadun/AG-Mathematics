@@ -42,7 +42,7 @@ export default function Login() {
 
   return (
     <AuthShell title="Welcome back" subtitle="Log in to your student account.">
-      {failedReturn && <p role="alert" className="mb-4 text-sm text-brand">Sign-in was cancelled or the link expired. Please try again.</p>}
+      {failedReturn && <p role="alert" className="mb-4 text-sm text-brand">Sign-in could not be completed. Try again in the same browser that started the request.</p>}
       <GoogleButton label="Log in with Google" />
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div>

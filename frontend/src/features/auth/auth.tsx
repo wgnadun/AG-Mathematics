@@ -18,8 +18,7 @@ export function useAuth() {
   return auth;
 }
 
-// Read only the callback type before the SDK clears the fragment. Supabase
-// handles the tokens and validates the returned session.
+// Capture the destination before the SDK consumes the authorization code.
 function callbackType() {
   if (!supabase || !["/", dashboardPath, "/login", "/register", "/reset-password"].includes(window.location.pathname)) return null;
   const params = new URLSearchParams(window.location.hash.slice(1));
@@ -87,7 +86,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.initialize().then(({ error }) => {
       if (!active) return;
       // The site's root can also receive the callback if the provider uses its fallback URL.
-      const destination = initialCallback === "error" || error || !session
+      // An unconsumed code means this browser could not exchange it. Never
+      // treat a previously stored session as a successful callback.
+      const unconsumed = new URLSearchParams(window.location.search).has("code");
+      const destination = initialCallback === "error" || unconsumed || error || !session
         ? "/login?auth=failed"
         : initialCallback === "recovery" ? "/reset-password" : dashboardPath;
       // The router mounts only after the SDK has consumed the callback.

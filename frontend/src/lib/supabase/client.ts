@@ -4,7 +4,11 @@ import { isPagesPreview } from "../../app/config/config";
 const url = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/+$/, "");
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
 
-export const supabase = !isPagesPreview && url && key ? createClient(url, key) : null;
+// Let the SDK exchange a one-time code in the initiating browser. Session
+// credentials should never appear in a new login's redirect URL.
+export const supabase = !isPagesPreview && url && key
+  ? createClient(url, key, { auth: { flowType: "pkce" } })
+  : null;
 export const authConfigured = supabase !== null;
 export const dashboardPath = "/student/dashboard";
 export const accountRedirect = window.location.origin + dashboardPath;
