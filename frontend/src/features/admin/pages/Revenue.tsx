@@ -35,9 +35,9 @@ const PRESETS: Record<string, { label: string; range: () => [string, string] }> 
 
 function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className="rounded-xl bg-white p-5">
-      <p className="text-xs font-semibold uppercase text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-extrabold">{value}</p>
+    <div className="rounded-2xl border border-line bg-white p-5">
+      <p className="eyebrow">{label}</p>
+      <p className="mt-1 text-2xl font-display font-extrabold">{value}</p>
       {note && <p className="mt-1 text-xs text-muted">{note}</p>}
     </div>
   );
@@ -81,10 +81,10 @@ export default function AdminRevenue() {
 
   return (
     <div className="max-w-5xl">
-      <h1 className="text-2xl font-extrabold">Revenue</h1>
+      <h1 className="page-title">Revenue</h1>
       <p className="mt-1 text-sm text-muted">Counts approved payments only, dated by approval (Sri Lanka time). Pending slips are shown separately. Top lists follow the selected period.</p>
 
-      <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl bg-white p-4" role="group" aria-label="Filters">
+      <div className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-white p-4" role="group" aria-label="Filters">
         <label className="text-xs font-semibold text-muted">Period
           <select className={`${sel} mt-1 block`} value={preset} onChange={(e) => setPreset(e.target.value)}>
             {Object.entries(PRESETS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
@@ -108,7 +108,7 @@ export default function AdminRevenue() {
             <option value="">All classes</option>
             {classOptions.map((b) => <option key={b.id} value={b.id}>{b.grade} · {b.courseTitle} — {b.name}</option>)}
           </select></label>
-        {filtered && <button onClick={reset} className="h-11 rounded-lg border border-line px-4 text-sm font-semibold">Reset</button>}
+        {filtered && <button onClick={reset} className="h-11 rounded-full border border-line px-4 text-sm font-semibold">Reset</button>}
         {(grade || batchId) && <p className="basis-full text-xs text-muted">Grade and class filters leave out past lessons that are not attached to a class.</p>}
       </div>
       {error && <p role="alert" className="mt-3 text-sm text-brand">Could not refresh. Showing the previous results.</p>}
@@ -156,7 +156,7 @@ export default function AdminRevenue() {
       </section>
 
       <div className={`mt-6 grid gap-4 lg:grid-cols-2 ${loading ? "opacity-60" : ""}`}>
-        <section className="rounded-xl bg-white p-5">
+        <section className="rounded-2xl border border-line bg-white p-5">
           <h2 className="font-bold">Top classes</h2>
           {data.topClasses.length === 0 ? <div className="mt-3"><EmptyState title="No class revenue yet" text="Approved monthly payments appear here." /></div> : (
             <ul className="mt-3 divide-y divide-line">
@@ -169,7 +169,7 @@ export default function AdminRevenue() {
             </ul>
           )}
         </section>
-        <section className="rounded-xl bg-white p-5">
+        <section className="rounded-2xl border border-line bg-white p-5">
           <h2 className="font-bold">Top past lessons</h2>
           <p className="text-xs text-muted">Classes {formatLkr(data.byType.monthlyMinor)} · Lessons {formatLkr(data.byType.recordingMinor)} (all time, current filters)</p>
           {data.topLessons.length === 0 ? <div className="mt-3"><EmptyState title="No lesson sales yet" text="Approved lesson purchases appear here." /></div> : (

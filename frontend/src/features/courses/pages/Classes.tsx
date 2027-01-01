@@ -68,10 +68,10 @@ export default function Classes() {
             <Link key={c.id} to={`/classes/${c.id}`} className="block overflow-hidden rounded-2xl border border-line bg-white transition hover:border-brand hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand" aria-label={`View details: ${c.courseTitle} — ${c.name}`}>
               <ClassCover src={c.imageUrl} alt="" />
               <div className="p-5">
-              <p className="text-xs font-semibold uppercase text-brand">{c.grade} · {c.mode}</p>
+              <p className="eyebrow !text-brand">{c.grade} · {c.mode}</p>
               <h2 className="mt-1 text-lg font-bold">{c.courseTitle}</h2>
               <p className="text-sm text-muted">{c.name}{c.location ? ` — ${c.location}` : ""}</p>
-              <p className="mt-4 text-xl font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-sm font-normal text-muted"> / month</span></p>
+              <p className="mt-4 text-xl font-display font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-sm font-normal text-muted"> / month</span></p>
               {isStudent && <div className="mt-3"><ClassAccessBadge access={access.get(c.id)} /></div>}
               <p className="mt-3 text-sm font-semibold text-brand">View details →</p>
               </div>

@@ -23,7 +23,7 @@ export default function GoogleButton({ label = "Continue with Google" }: { label
   };
   return (
     <div>
-      <button type="button" onClick={go} className="flex h-12 w-full items-center justify-center gap-3 rounded-lg border border-line bg-white font-semibold hover:bg-paper">
+      <button type="button" onClick={go} className="flex h-12 w-full items-center justify-center gap-3 rounded-full border border-line bg-white font-semibold hover:bg-paper">
         <GoogleLogo />{label}
       </button>
       {error && <p role="alert" className="mt-2 text-sm text-brand">{error}</p>}

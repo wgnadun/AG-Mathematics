@@ -53,25 +53,25 @@ export default function RecordingsList({ grade = "all" }: { grade?: string }) {
             <article key={r.id} className="flex flex-col overflow-hidden rounded-2xl border border-line bg-white">
               <div className="grid aspect-video place-items-center bg-ink text-white/80"><PlayCircle size={40} aria-hidden /></div>
               <div className="flex flex-1 flex-col p-5">
-                <p className="text-xs font-semibold uppercase text-brand">
+                <p className="eyebrow !text-brand">
                   {[r.grade, r.courseTitle].filter(Boolean).join(" · ") || "Past lesson"}
                 </p>
                 <h2 className="mt-1 text-lg font-bold">{r.title}</h2>
                 {r.topic && <p className="text-sm text-muted">{r.topic}</p>}
                 {r.recordedOn && <p className="mt-1 text-xs text-muted">{new Date(r.recordedOn).toLocaleDateString("en-LK", { day: "numeric", month: "short", year: "numeric" })}</p>}
-                <p className="mt-4 text-xl font-extrabold">{formatLkr(r.priceMinor)}</p>
+                <p className="mt-4 text-xl font-display font-extrabold">{formatLkr(r.priceMinor)}</p>
 
                 <div className="mt-3 space-y-2">
-                  {!me && <Link to="/login" className="block h-11 rounded-lg bg-brand text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-brand-hover">Log in to buy</Link>}
+                  {!me && <Link to="/login" className="block h-11 rounded-full bg-brand text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-brand-hover">Log in to buy</Link>}
                   {me?.role === "admin" && <p className="text-sm text-muted">Manage under Admin → Past lessons.</p>}
                   {isStudent && a?.status === "owned" && (
-                    <Link to={`/student/recordings/${r.id}`} className="block h-11 rounded-lg bg-brand text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-brand-hover">Watch now</Link>
+                    <Link to={`/student/recordings/${r.id}`} className="block h-11 rounded-full bg-brand text-center text-sm font-semibold leading-[2.75rem] text-white hover:bg-brand-hover">Watch now</Link>
                   )}
                   {isStudent && a?.status === "pending" && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Payment pending admin approval.</p>}
                   {isStudent && a?.status === "rejected" && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{a.reason ? `Rejected: ${a.reason}. ` : "Payment rejected. "}You can submit a new slip.</p>}
                   {isStudent && (!a || a.status === "rejected") && (
                     <button onClick={() => { setNotice(""); setBuying({ id: r.id, title: r.title, priceMinor: r.priceMinor }); }}
-                      className="h-11 w-full rounded-lg bg-brand text-sm font-semibold text-white hover:bg-brand-hover">{a ? "Submit a new slip" : "Buy lesson"}</button>
+                      className="h-11 w-full rounded-full bg-brand text-sm font-semibold text-white hover:bg-brand-hover">{a ? "Submit a new slip" : "Buy lesson"}</button>
                   )}
                 </div>
               </div>

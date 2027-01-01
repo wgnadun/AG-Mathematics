@@ -47,8 +47,8 @@ export default function ClassDetail() {
       <div className="mt-4 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <div className="overflow-hidden rounded-xl border border-line"><ClassCover src={c.imageUrl} alt={c.courseTitle} priority /></div>
-          <p className="mt-6 text-xs font-semibold uppercase text-brand">{c.grade} · {c.mode}</p>
-          <h1 className="mt-1 text-3xl font-extrabold">{c.courseTitle}</h1>
+          <p className="mt-6 eyebrow !text-brand">{c.grade} · {c.mode}</p>
+          <h1 className="page-title">{c.courseTitle}</h1>
           <p className="text-muted">{c.name}</p>
           {c.courseDescription && <p className="mt-4 whitespace-pre-line">{c.courseDescription}</p>}
 
@@ -65,12 +65,12 @@ export default function ClassDetail() {
         </div>
 
         <aside className="h-fit rounded-xl border border-line bg-white p-6 lg:sticky lg:top-24">
-          <p className="text-3xl font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-base font-normal text-muted"> / month</span></p>
+          <p className="text-3xl font-display font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-base font-normal text-muted"> / month</span></p>
 
           {!session && (
             <>
               <p className="mt-4 text-sm text-muted">Log in to enroll and see your payment status.</p>
-              <Link to="/login" className="mt-4 block h-12 rounded-lg bg-brand text-center font-semibold leading-[3rem] text-white hover:bg-brand-hover">Log in to enroll</Link>
+              <Link to="/login" className="mt-4 block h-12 rounded-full bg-brand text-center font-semibold leading-[3rem] text-white hover:bg-brand-hover">Log in to enroll</Link>
               <p className="mt-3 text-center text-sm text-muted">New here? <Link to="/register" className="font-semibold text-brand">Create an account</Link></p>
             </>
           )}
@@ -79,7 +79,7 @@ export default function ClassDetail() {
 
           {isStudent && (
             <div className="mt-4">
-              <p className="text-xs font-semibold uppercase text-muted">Your status</p>
+              <p className="eyebrow">Your status</p>
               <div className="mt-2"><ClassAccessBadge access={a} /></div>
 
               {a?.status === "pending" && <p className="mt-3 text-sm text-muted">Your slip is waiting for admin approval. Access starts only after it is approved.</p>}
@@ -98,7 +98,7 @@ export default function ClassDetail() {
               {notice && <p role="status" className="mt-3 rounded-lg bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
 
               {canPayAgain && (
-                <button onClick={() => { setNotice(""); setEnrolling(true); }} className="mt-4 h-12 w-full rounded-lg bg-brand font-semibold text-white hover:bg-brand-hover">
+                <button onClick={() => { setNotice(""); setEnrolling(true); }} className="mt-4 h-12 w-full rounded-full bg-brand font-semibold text-white hover:bg-brand-hover">
                   {a?.status === "expired" ? "Renew" : a?.status === "rejected" ? "Submit a new slip" : "Enroll"}
                 </button>
               )}

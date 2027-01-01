@@ -24,7 +24,7 @@ export default function Explore() {
 
   return (
     <div className="max-w-4xl">
-      <h1 className="text-2xl font-extrabold">Explore classes</h1>
+      <h1 className="page-title">Explore classes</h1>
       <p className="mt-1 text-sm text-muted">Select a class to see its details, schedule and your payment status.</p>
       <div className="mt-4 flex gap-2" role="tablist" aria-label="Class categories">
         <button role="tab" aria-selected={!past} onClick={() => setParams({})} className={tab(!past)}>Current classes</button>
@@ -38,19 +38,19 @@ export default function Explore() {
           const a = access.get(c.id);
           const needsPayment = !a || a.status === "rejected" || a.status === "expired";
           return (
-            <article key={c.id} className="overflow-hidden rounded-xl bg-white">
+            <article key={c.id} className="overflow-hidden rounded-2xl border border-line bg-white">
               <Link to={`/classes/${c.id}`} className="block hover:opacity-95" aria-label={`View details: ${c.courseTitle} — ${c.name}`}>
                 <ClassCover src={c.imageUrl} alt="" />
                 <div className="px-5 pt-5">
-                  <p className="text-xs font-semibold uppercase text-brand">{c.grade} · {c.mode}</p>
+                  <p className="eyebrow !text-brand">{c.grade} · {c.mode}</p>
                   <h2 className="font-bold">{c.courseTitle} — {c.name}</h2>
-                  <p className="mt-2 text-xl font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-sm font-normal text-muted"> / month</span></p>
+                  <p className="mt-2 text-xl font-display font-extrabold">{formatLkr(c.monthlyFeeMinor)}<span className="text-sm font-normal text-muted"> / month</span></p>
                 </div>
               </Link>
               <div className="flex flex-wrap items-center gap-3 p-5 pt-3">
                 <ClassAccessBadge access={a} />
-                <Link to={`/classes/${c.id}`} className="ml-auto h-11 rounded-lg border border-line px-4 text-sm font-semibold leading-[2.75rem]">View details</Link>
-                {needsPayment && <button onClick={() => { setSel(c); setMsg(""); }} className="h-11 rounded-lg bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover">{a?.status === "expired" ? "Renew" : "Enroll"}</button>}
+                <Link to={`/classes/${c.id}`} className="ml-auto h-11 rounded-full border border-line px-4 text-sm font-semibold leading-[2.75rem]">View details</Link>
+                {needsPayment && <button onClick={() => { setSel(c); setMsg(""); }} className="h-11 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover">{a?.status === "expired" ? "Renew" : "Enroll"}</button>}
               </div>
             </article>
           );

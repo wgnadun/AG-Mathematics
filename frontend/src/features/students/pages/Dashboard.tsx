@@ -22,10 +22,10 @@ export default function Dashboard() {
 
   return (
     <div className="max-w-4xl">
-      <h1 className="text-2xl font-extrabold">Hello{name ? `, ${name}` : ""}</h1>
+      <h1 className="page-title">Hello{name ? `, ${name}` : ""}</h1>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl bg-white p-5"><p className="text-sm text-muted">Active classes</p><p className="text-3xl font-extrabold">{enr?.length ?? "–"}</p></div>
-        <div className="rounded-xl bg-white p-5"><p className="text-sm text-muted">Payments awaiting approval</p><p className="text-3xl font-extrabold">{pending}</p></div>
+        <div className="rounded-2xl border border-line bg-white p-5"><p className="text-sm text-muted">Active classes</p><p className="text-3xl font-display font-extrabold">{enr?.length ?? "–"}</p></div>
+        <div className="rounded-2xl border border-line bg-white p-5"><p className="text-sm text-muted">Payments awaiting approval</p><p className="text-3xl font-display font-extrabold">{pending}</p></div>
       </div>
       <h2 className="mt-8 font-bold">My classes</h2>
       <div className="mt-3 space-y-3">
@@ -33,7 +33,7 @@ export default function Dashboard() {
           <EmptyState title="You are not enrolled in any class" text="Explore classes and submit your payment slip to get started." />
         )}
         {enr?.map((e) => (
-          <div key={e.id} className="rounded-xl bg-white p-4">
+          <div key={e.id} className="rounded-2xl border border-line bg-white p-4">
             <div className="flex items-center justify-between">
               <div><p className="font-semibold">{e.courseTitle} — {e.batchName}</p><p className="text-sm text-muted">{e.billingMonth} · until {new Date(e.expiresAt).toLocaleDateString("en-LK", { timeZone: "Asia/Colombo" })}</p></div>
               <Status value="active" />
@@ -42,7 +42,7 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
-      <Link to="/student/classes" className="mt-6 inline-block rounded-lg bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-hover">Explore classes</Link>
+      <Link to="/student/classes" className="mt-6 inline-block rounded-full bg-brand px-5 py-3 font-semibold text-white hover:bg-brand-hover">Explore classes</Link>
     </div>
   );
 }

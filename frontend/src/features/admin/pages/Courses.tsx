@@ -56,22 +56,22 @@ export default function AdminCourses() {
   const inp = "mt-1 h-11 w-full rounded-lg border border-line px-3";
   return (
     <div className="max-w-5xl">
-      <h1 className="text-2xl font-extrabold">Courses</h1>
+      <h1 className="page-title">Courses</h1>
       <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => upload(e.target.files?.[0])} aria-label="Choose cover image" />
       {msg && <p role={msg.ok ? "status" : "alert"} className={`mt-4 rounded-lg p-3 text-sm ${msg.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>{msg.text}</p>}
 
-      <form onSubmit={create} className="mt-6 grid gap-3 rounded-xl bg-white p-5 sm:grid-cols-2">
+      <form onSubmit={create} className="mt-6 grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-2">
         <h2 className="font-bold sm:col-span-2">New course</h2>
         <div><label htmlFor="t" className="text-sm font-semibold">Title</label><input id="t" required minLength={2} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={inp} /></div>
         <div><label htmlFor="sl" className="text-sm font-semibold">Slug</label><input id="sl" required pattern="[a-z0-9-]{2,60}" placeholder="combined-maths" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} className={inp} /></div>
         <div className="sm:col-span-2"><label htmlFor="d" className="text-sm font-semibold">Description</label><input id="d" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className={inp} /></div>
-        <button className="h-11 rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-hover sm:w-40">Create course</button>
+        <button className="h-11 rounded-full bg-brand px-5 font-semibold text-white hover:bg-brand-hover sm:w-40">Create course</button>
       </form>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items?.length === 0 && <div className="sm:col-span-2 lg:col-span-3"><EmptyState title="No courses yet" text="Create your first course above." /></div>}
         {items?.map((c) => (
-          <article key={c.id} className="overflow-hidden rounded-xl bg-white">
+          <article key={c.id} className="overflow-hidden rounded-2xl border border-line bg-white">
             <ClassCover src={c.imageUrl} alt={c.title} />
             <div className="p-4">
               <div className="flex items-start justify-between gap-2">
@@ -80,9 +80,9 @@ export default function AdminCourses() {
               </div>
               <p className="text-xs text-muted">/{c.slug}</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button disabled={busyId === c.id} onClick={() => pick(c.id)} className="inline-flex h-10 items-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold"><ImagePlus size={16} />{busyId === c.id ? "Uploading…" : c.imageUrl ? "Replace image" : "Add image"}</button>
-                {c.imageUrl && <button disabled={busyId === c.id} onClick={() => removeImage(c.id)} aria-label="Remove image" className="grid h-10 w-10 place-items-center rounded-lg border border-line text-brand"><Trash2 size={16} /></button>}
-                <button onClick={() => togglePublish(c)} className="h-10 rounded-lg bg-ink px-3 text-sm font-semibold text-white">{c.published ? "Unpublish" : "Publish"}</button>
+                <button disabled={busyId === c.id} onClick={() => pick(c.id)} className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-3 text-sm font-semibold"><ImagePlus size={16} />{busyId === c.id ? "Uploading…" : c.imageUrl ? "Replace image" : "Add image"}</button>
+                {c.imageUrl && <button disabled={busyId === c.id} onClick={() => removeImage(c.id)} aria-label="Remove image" className="grid h-10 w-10 place-items-center rounded-full border border-line text-brand"><Trash2 size={16} /></button>}
+                <button onClick={() => togglePublish(c)} className="h-10 rounded-full bg-ink px-3 text-sm font-semibold text-white">{c.published ? "Unpublish" : "Publish"}</button>
               </div>
             </div>
           </article>

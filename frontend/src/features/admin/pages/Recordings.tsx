@@ -61,11 +61,11 @@ export default function AdminRecordings() {
   const inp = "mt-1 h-11 w-full rounded-lg border border-line px-3";
   return (
     <div className="max-w-5xl">
-      <h1 className="text-2xl font-extrabold">Past lessons</h1>
+      <h1 className="page-title">Past lessons</h1>
       <p className="mt-1 text-sm text-muted">Paste an <strong>unlisted</strong> YouTube link. Students see the video only after their payment is approved; the link is never shown publicly.</p>
       {msg && <p role={msg.ok ? "status" : "alert"} className={`mt-4 rounded-lg p-3 text-sm ${msg.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>{msg.text}</p>}
 
-      <form onSubmit={save} className="mt-6 grid gap-3 rounded-xl bg-white p-5 sm:grid-cols-2">
+      <form onSubmit={save} className="mt-6 grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-2">
         <h2 className="font-bold sm:col-span-2">{editing ? "Edit lesson" : "Add lesson"}</h2>
         <div className="sm:col-span-2"><label htmlFor="ytu" className="text-sm font-semibold">YouTube link (unlisted)</label>
           <input id="ytu" required type="url" placeholder="https://youtu.be/…" value={form.youtubeUrl} onChange={(e) => setForm({ ...form, youtubeUrl: e.target.value })} className={inp} /></div>
@@ -86,23 +86,23 @@ export default function AdminRecordings() {
           <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} />Published
         </label>
         <div className="flex gap-3 sm:col-span-2">
-          <button className="h-11 rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-hover">{editing ? "Save changes" : "Add lesson"}</button>
-          {editing && <button type="button" onClick={() => { setEditing(null); setForm(empty); }} className="h-11 rounded-lg border border-line px-5 font-semibold">Cancel</button>}
+          <button className="h-11 rounded-full bg-brand px-5 font-semibold text-white hover:bg-brand-hover">{editing ? "Save changes" : "Add lesson"}</button>
+          {editing && <button type="button" onClick={() => { setEditing(null); setForm(empty); }} className="h-11 rounded-full border border-line px-5 font-semibold">Cancel</button>}
         </div>
       </form>
 
       <div className="mt-6 space-y-3">
         {items?.length === 0 && <EmptyState title="No past lessons yet" text="Add your first lesson above." />}
         {items?.map((r) => (
-          <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4">
+          <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
             <div className="min-w-0">
               <p className="font-semibold">{r.title} <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-semibold ${r.published ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-700"}`}>{r.published ? "Published" : "Draft"}</span></p>
               <p className="text-sm text-muted">{[r.grade, r.batchName, r.topic, r.recordedOn].filter(Boolean).join(" · ") || "No class"} · {formatLkr(r.priceMinor)}</p>
             </div>
             <div className="flex gap-2">
-              <button onClick={() => edit(r)} className="h-10 rounded-lg border border-line px-3 text-sm font-semibold">Edit</button>
-              <button onClick={() => toggle(r)} className="h-10 rounded-lg border border-line px-3 text-sm font-semibold">{r.published ? "Unpublish" : "Publish"}</button>
-              <button onClick={() => remove(r)} className="h-10 rounded-lg bg-brand px-3 text-sm font-semibold text-white">Delete</button>
+              <button onClick={() => edit(r)} className="h-10 rounded-full border border-line px-3 text-sm font-semibold">Edit</button>
+              <button onClick={() => toggle(r)} className="h-10 rounded-full border border-line px-3 text-sm font-semibold">{r.published ? "Unpublish" : "Publish"}</button>
+              <button onClick={() => remove(r)} className="h-10 rounded-full bg-brand px-3 text-sm font-semibold text-white">Delete</button>
             </div>
           </div>
         ))}

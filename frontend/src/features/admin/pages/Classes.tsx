@@ -72,8 +72,8 @@ export default function AdminClasses() {
   return (
     <div className="max-w-5xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">Classes</h1>
-        <button onClick={() => { setMsg(null); setEditing({ id: null, form: blank(courses[0]?.id ?? "") }); }} className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-hover"><Plus size={18} />New class</button>
+        <h1 className="page-title">Classes</h1>
+        <button onClick={() => { setMsg(null); setEditing({ id: null, form: blank(courses[0]?.id ?? "") }); }} className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-4 font-semibold text-white hover:bg-brand-hover"><Plus size={18} />New class</button>
       </div>
       {msg && <p role={msg.ok ? "status" : "alert"} className={`mt-4 rounded-lg p-3 text-sm ${msg.ok ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>{msg.text}</p>}
 
@@ -98,14 +98,14 @@ export default function AdminClasses() {
       </div>
 
       <div className="mt-4 space-y-3">
-        {items === null && <div className="h-24 animate-pulse rounded-xl bg-white" />}
+        {items === null && <div className="h-24 animate-pulse rounded-2xl border border-line bg-white" />}
         {items?.length === 0 && <EmptyState title="No classes yet" text="Create a course first, then add a class (batch) to it." />}
         {items && items.length > 0 && shown.length === 0 && <EmptyState title="No classes match these filters" text="Try a different mode or grade, or clear the filters." />}
         {shown.map((b) => (
-          <article key={b.id} className="rounded-xl bg-white p-4">
+          <article key={b.id} className="rounded-2xl border border-line bg-white p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase text-brand">{b.grade} · {b.mode}</p>
+                <p className="eyebrow !text-brand">{b.grade} · {b.mode}</p>
                 <h2 className="font-bold">{b.courseTitle} — {b.name}</h2>
                 <p className="text-sm text-muted">
                   {formatLkr(b.monthlyFeeMinor)} / month · {b.activeEnrollments} active {b.activeEnrollments === 1 ? "student" : "students"}
@@ -120,8 +120,8 @@ export default function AdminClasses() {
               </div>
               <div className="flex items-center gap-2">
                 <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${b.published ? "bg-green-100 text-green-800" : "bg-gray-200 text-gray-700"}`}>{b.published ? "Published" : "Draft"}</span>
-                <button onClick={() => edit(b)} aria-label={`Edit ${b.name}`} className="grid h-10 w-10 place-items-center rounded-lg border border-line"><Pencil size={16} /></button>
-                <button onClick={() => remove(b)} aria-label={`Delete ${b.name}`} className="grid h-10 w-10 place-items-center rounded-lg border border-line text-brand hover:bg-red-50"><Trash2 size={16} /></button>
+                <button onClick={() => edit(b)} aria-label={`Edit ${b.name}`} className="grid h-10 w-10 place-items-center rounded-full border border-line"><Pencil size={16} /></button>
+                <button onClick={() => remove(b)} aria-label={`Delete ${b.name}`} className="grid h-10 w-10 place-items-center rounded-full border border-line text-brand hover:bg-red-50"><Trash2 size={16} /></button>
               </div>
             </div>
           </article>
@@ -182,8 +182,8 @@ function ClassDialog({ id, initial, courses, onClose, onSaved }: {
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
       <form onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="class-title" className="max-h-[94vh] w-full max-w-2xl space-y-4 overflow-y-auto rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl">
         <div className="flex items-start justify-between">
-          <h2 id="class-title" className="text-lg font-extrabold">{id ? "Edit class" : "New class"}</h2>
-          <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-lg hover:bg-paper"><X size={20} /></button>
+          <h2 id="class-title" className="text-lg font-display font-extrabold">{id ? "Edit class" : "New class"}</h2>
+          <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-full hover:bg-paper"><X size={20} /></button>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -235,11 +235,11 @@ function ClassDialog({ id, initial, courses, onClose, onSaved }: {
                 <input aria-label="Start time" type="time" required value={s.startTime} onChange={(e) => setSlot(i, { startTime: e.target.value })} className="h-11 rounded-lg border border-line px-2" />
                 <span aria-hidden>–</span>
                 <input aria-label="End time" type="time" required value={s.endTime} onChange={(e) => setSlot(i, { endTime: e.target.value })} className="h-11 rounded-lg border border-line px-2" />
-                <button type="button" aria-label="Remove time slot" onClick={() => set("schedules", f.schedules.filter((_, j) => j !== i))} className="grid h-11 w-11 place-items-center rounded-lg border border-line text-brand"><Trash2 size={16} /></button>
+                <button type="button" aria-label="Remove time slot" onClick={() => set("schedules", f.schedules.filter((_, j) => j !== i))} className="grid h-11 w-11 place-items-center rounded-full border border-line text-brand"><Trash2 size={16} /></button>
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => set("schedules", [...f.schedules, { weekday: 1, startTime: "18:00", endTime: "20:00" }])} className="mt-2 inline-flex h-10 items-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold"><Plus size={14} />Add time slot</button>
+          <button type="button" onClick={() => set("schedules", [...f.schedules, { weekday: 1, startTime: "18:00", endTime: "20:00" }])} className="mt-2 inline-flex h-10 items-center gap-2 rounded-full border border-line px-3 text-sm font-semibold"><Plus size={14} />Add time slot</button>
         </fieldset>
 
         <label className="flex items-center gap-3 text-sm font-semibold">
@@ -249,8 +249,8 @@ function ClassDialog({ id, initial, courses, onClose, onSaved }: {
 
         {err && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
         <div className="flex gap-3">
-          <button disabled={busy} className="h-12 flex-1 rounded-lg bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{busy ? "Saving…" : id ? "Save changes" : "Create class"}</button>
-          <button type="button" onClick={onClose} disabled={busy} className="h-12 rounded-lg border border-line px-5 font-semibold">Cancel</button>
+          <button disabled={busy} className="h-12 flex-1 rounded-full bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{busy ? "Saving…" : id ? "Save changes" : "Create class"}</button>
+          <button type="button" onClick={onClose} disabled={busy} className="h-12 rounded-full border border-line px-5 font-semibold">Cancel</button>
         </div>
       </form>
     </div>

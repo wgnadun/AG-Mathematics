@@ -14,7 +14,13 @@
 }
 body { font-family: var(--font-sans); color: var(--color-ink); background: var(--color-cream); }
 
+@layer base {
+  h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+}
+
 @layer components {
+  /* In-app page title (portal, forms): same voice as .display, sized for working pages */
+  .page-title { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.03em; line-height: 1; font-size: clamp(1.75rem, 3.2vw, 2.5rem); }
   /* Heavy, tight, uppercase headlines */
   .display { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.035em; line-height: 0.92; }
   /* Small mono labels */

@@ -68,7 +68,7 @@ export default function Register() {
         </label>
         {errors.consent && <p role="alert" className="text-sm text-brand">{errors.consent.message}</p>}
         {msg && <p role={msg.ok ? "status" : "alert"} className={`text-sm ${msg.ok ? "text-green-700" : "text-brand"}`}>{msg.text}</p>}
-        <button disabled={isSubmitting} className="h-12 w-full rounded-lg bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{isSubmitting ? "Creating…" : "Create account"}</button>
+        <button disabled={isSubmitting} className="h-12 w-full rounded-full bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{isSubmitting ? "Creating…" : "Create account"}</button>
         <p className="text-center text-sm text-muted">Already registered? <Link to="/login" className="font-semibold text-brand">Log in</Link></p>
       </form>
     </AuthShell>

@@ -11,11 +11,11 @@ export default function Payments() {
   useEffect(() => { api<{ data: Payment[] }>("/student/payments").then((r) => setRows(r.data)).catch(() => setRows([])); }, []);
   return (
     <div className="max-w-4xl">
-      <h1 className="text-2xl font-extrabold">My payments</h1>
+      <h1 className="page-title">My payments</h1>
       <div className="mt-6 space-y-3">
         {rows?.length === 0 && <EmptyState title="No payments yet" text="Your submitted slips and their approval status appear here." />}
         {rows?.map((p) => (
-          <div key={p.id} className="flex items-center justify-between rounded-xl bg-white p-4">
+          <div key={p.id} className="flex items-center justify-between rounded-2xl border border-line bg-white p-4">
             <div>
               <p className="font-semibold">{p.type === "monthly" ? `Monthly class · ${p.billingMonth}` : `Past lesson · ${p.recordingTitle ?? "removed"}`} · {formatLkr(p.amountMinor)}</p>
               <p className="text-sm text-muted">{new Date(p.createdAt).toLocaleString("en-LK", { timeZone: "Asia/Colombo" })}</p>

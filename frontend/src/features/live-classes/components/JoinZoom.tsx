@@ -25,7 +25,7 @@ export default function JoinZoom({ batchId }: { batchId: string }) {
 
   return (
     <div className="mt-3">
-      <button onClick={join} disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-lg bg-brand px-4 font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
+      <button onClick={join} disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-4 font-semibold text-white hover:bg-brand-hover disabled:opacity-60">
         <Video size={18} />{busy ? "Opening…" : "Join class on Zoom"}
       </button>
       {passcode && <p className="mt-2 text-sm">Passcode: <strong className="select-all rounded bg-paper px-2 py-0.5">{passcode}</strong></p>}

@@ -33,7 +33,7 @@ export default function AdminPayments() {
 
   return (
     <div className="max-w-5xl">
-      <h1 className="text-2xl font-extrabold">Payments</h1>
+      <h1 className="page-title">Payments</h1>
       <div className="mt-4 flex gap-2" role="tablist">
         {["pending", "approved", "rejected"].map((s) => (
           <button key={s} role="tab" aria-selected={status === s} onClick={() => setStatus(s)} className={`h-10 rounded-lg px-4 text-sm font-semibold capitalize ${status === s ? "bg-ink text-white" : "bg-white"}`}>{s}</button>
@@ -43,17 +43,17 @@ export default function AdminPayments() {
       <div className="mt-6 space-y-3">
         {rows?.length === 0 && <EmptyState title={`No ${status} payments`} text="Nothing to review here." />}
         {rows?.map((p) => (
-          <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4">
+          <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
             <div>
               <p className="font-semibold">{p.studentName ?? "Unnamed student"} <span className="font-normal text-muted">· {p.studentEmail}</span></p>
               <p className="text-sm text-muted">{p.type === "monthly" ? `Monthly · ${p.billingMonth}` : `Past lesson · ${p.recordingTitle ?? "removed"}`} · {formatLkr(p.amountMinor)} · {new Date(p.createdAt).toLocaleString("en-LK", { timeZone: "Asia/Colombo" })}</p>
             </div>
             <div className="flex items-center gap-2">
               <Status value={p.status} />
-              <button onClick={() => viewSlip(p.id)} className="h-10 rounded-lg border border-line px-3 text-sm font-semibold">View slip</button>
+              <button onClick={() => viewSlip(p.id)} className="h-10 rounded-full border border-line px-3 text-sm font-semibold">View slip</button>
               {p.status === "pending" && (<>
-                <button onClick={() => review(p.id, "approved")} className="h-10 rounded-lg bg-green-700 px-3 text-sm font-semibold text-white">Approve</button>
-                <button onClick={() => review(p.id, "rejected")} className="h-10 rounded-lg bg-brand px-3 text-sm font-semibold text-white">Reject</button>
+                <button onClick={() => review(p.id, "approved")} className="h-10 rounded-full bg-green-700 px-3 text-sm font-semibold text-white">Approve</button>
+                <button onClick={() => review(p.id, "rejected")} className="h-10 rounded-full bg-brand px-3 text-sm font-semibold text-white">Reject</button>
               </>)}
             </div>
           </div>

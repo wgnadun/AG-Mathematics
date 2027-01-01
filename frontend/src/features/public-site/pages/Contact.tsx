@@ -42,7 +42,7 @@ export default function Contact() {
             <textarea id="message" rows={5} className={`${input} h-auto py-3`} {...register("message")} />
             {errors.message && <p role="alert" className="mt-1 text-sm text-brand">{errors.message.message}</p>}
           </div>
-          <button disabled={isSubmitting} className="h-12 rounded-lg bg-brand px-6 font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{isSubmitting ? "Sending…" : "Send message"}</button>
+          <button disabled={isSubmitting} className="h-12 rounded-full bg-brand px-6 font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{isSubmitting ? "Sending…" : "Send message"}</button>
           {status === "sent" && <p role="status" className="text-sm text-green-700">Thank you — your message was sent.</p>}
           {status === "error" && <p role="alert" className="text-sm text-brand">Could not send. Please try again.</p>}
         </form>

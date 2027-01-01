@@ -8,14 +8,14 @@ export type NavItem = { to: string; label: string };
 export default function PortalLayout({ title, items }: { title: string; items: NavItem[] }) {
   const { me, signOut } = useAuth();
   const cls = ({ isActive }: { isActive: boolean }) =>
-    `whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold ${isActive ? "bg-brand text-white" : "text-ink hover:bg-paper"}`;
+    `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${isActive ? "bg-brand text-white" : "text-muted hover:bg-paper hover:text-ink"}`;
   return (
-    <div className="min-h-screen bg-paper md:grid md:grid-cols-[240px_1fr]">
+    <div className="min-h-screen bg-cream md:grid md:grid-cols-[240px_1fr]">
       <aside className="border-b border-line bg-white md:border-b-0 md:border-r">
         <div className="flex items-center justify-between px-4 py-3">
           <Link to="/" className="flex min-w-0 items-center gap-3" aria-label={`${BRAND.name} - home`}>
             <img src={LOGO_SRC} alt="" className="h-8 w-auto shrink-0" />
-            <span className="truncate border-l border-line pl-3 text-sm font-extrabold">{title}</span>
+            <span className="eyebrow truncate border-l border-line pl-3 !text-ink">{title}</span>
           </Link>
           <button onClick={signOut} className="grid h-11 w-11 place-items-center md:hidden" aria-label="Log out"><LogOut size={18} /></button>
         </div>

@@ -86,7 +86,7 @@ export default function CompleteProfile() {
         )}
         {errors.consent && <p role="alert" className="text-sm text-brand">{errors.consent.message}</p>}
         {error && <p role="alert" className="text-sm text-brand">{error}</p>}
-        <button disabled={isSubmitting} className="h-12 w-full rounded-lg bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{isSubmitting ? "Saving…" : "Continue"}</button>
+        <button disabled={isSubmitting} className="h-12 w-full rounded-full bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{isSubmitting ? "Saving…" : "Continue"}</button>
       </form>
     </AuthShell>
   );

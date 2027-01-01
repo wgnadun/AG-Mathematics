@@ -19,8 +19,8 @@ export default function Profile() {
   ];
   return (
     <div className="max-w-2xl">
-      <h1 className="text-2xl font-extrabold">My profile</h1>
-      <div className="mt-6 rounded-xl bg-white p-6">
+      <h1 className="page-title">My profile</h1>
+      <div className="mt-6 rounded-2xl border border-line bg-white p-6">
         <div className="flex items-center gap-4">
           <Avatar name={acc.name} src={acc.avatar} size={64} />
           <div><p className="text-lg font-bold">{p?.fullName ?? acc.name}</p><p className="text-sm text-muted">Student</p></div>

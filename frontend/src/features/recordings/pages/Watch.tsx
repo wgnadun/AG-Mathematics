@@ -33,7 +33,7 @@ export default function Watch() {
   return (
     <div className="max-w-4xl">
       {back}
-      <h1 className="mt-4 text-2xl font-extrabold">{video.title}</h1>
+      <h1 className="page-title">{video.title}</h1>
       {video.topic && <p className="text-muted">{video.topic}</p>}
       <div className="mt-4 aspect-video overflow-hidden rounded-xl bg-black">
         <iframe

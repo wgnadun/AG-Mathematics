@@ -45,7 +45,7 @@ export default function Login() {
         </div>
         <div className="text-right text-sm"><Link to="/forgot-password" className="font-semibold text-brand">Forgot password?</Link></div>
         {error && <p role="alert" className="text-sm text-brand">{error}</p>}
-        <button disabled={isSubmitting} className="h-12 w-full rounded-lg bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{isSubmitting ? "Logging in…" : "Log in"}</button>
+        <button disabled={isSubmitting} className="h-12 w-full rounded-full bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{isSubmitting ? "Logging in…" : "Log in"}</button>
         <p className="text-center text-sm text-muted">New student? <Link to="/register" className="font-semibold text-brand">Create an account</Link></p>
       </form>
     </AuthShell>

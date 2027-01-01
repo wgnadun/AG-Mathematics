@@ -48,10 +48,10 @@ export default function BuyRecordingDialog({ rec, onClose, onSubmitted }: { rec:
         className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="buy-title" className="text-lg font-extrabold">Buy lesson</h2>
+            <h2 id="buy-title" className="text-lg font-display font-extrabold">Buy lesson</h2>
             <p className="mt-1 text-sm text-muted">{rec.title}</p>
           </div>
-          <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="grid h-10 w-10 shrink-0 place-items-center rounded-lg hover:bg-paper"><X size={20} /></button>
+          <button type="button" onClick={onClose} disabled={busy} aria-label="Close" className="grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-paper"><X size={20} /></button>
         </div>
 
         <div className="mt-4 rounded-lg bg-paper p-4 text-sm">
@@ -68,8 +68,8 @@ export default function BuyRecordingDialog({ rec, onClose, onSubmitted }: { rec:
         {err && <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{err}</p>}
 
         <div className="mt-6 flex gap-3">
-          <button disabled={busy || !file} className="h-12 flex-1 rounded-lg bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{busy ? "Uploading…" : "Submit slip"}</button>
-          <button type="button" onClick={onClose} disabled={busy} className="h-12 rounded-lg border border-line px-5 font-semibold">Cancel</button>
+          <button disabled={busy || !file} className="h-12 flex-1 rounded-full bg-brand font-semibold text-white hover:bg-brand-hover disabled:opacity-60">{busy ? "Uploading…" : "Submit slip"}</button>
+          <button type="button" onClick={onClose} disabled={busy} className="h-12 rounded-full border border-line px-5 font-semibold">Cancel</button>
         </div>
       </form>
     </div>
