@@ -46,7 +46,8 @@ const named = (k: "About" | "Schedule" | "Results" | "Privacy" | "Terms" | "Refu
 const About = named("About"), Schedule = named("Schedule"), Results = named("Results");
 const Privacy = named("Privacy"), Terms = named("Terms"), Refunds = named("Refunds");
 
-const Router = isPagesPreview ? HashRouter : BrowserRouter;
+// GitHub Pages serves the preview in a subdirectory. Vercel rewrites deep links.
+const Router = isPagesPreview && import.meta.env.BASE_URL !== "/" ? HashRouter : BrowserRouter;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
