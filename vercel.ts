@@ -16,10 +16,9 @@ if (worker) {
 export const config = {
   framework: null,
   installCommand: "npx --yes pnpm@12.21.0 --filter @ag/web... install --frozen-lockfile",
-  buildCommand: worker
-    ? "npm --prefix frontend run build"
-    : "npm --prefix frontend run build -- --mode pages",
-  outputDirectory: "frontend/dist",
+  // npm runs in frontend/. Vercel reads the output from the repository root.
+  buildCommand: "npm --prefix frontend run build -- --outDir ../dist" + (worker ? "" : " --mode pages"),
+  outputDirectory: "dist",
   rewrites: [
     ...rewrites,
     { source: "/(.*)", destination: "/index.html" },

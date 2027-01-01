@@ -8,7 +8,7 @@ Layout: `frontend/` (SPA), `backend/` (Worker API), `shared/` (contracts). Run `
 
 ## Vercel
 
-In [Vercel New Project](https://vercel.com/new), import `wgnadun/AG-Mathematics` with the root directory set to `.` and the framework preset set to **Other**. Leave the install, build and output overrides off. `vercel.mjs` installs the workspace, builds the frontend and publishes `frontend/dist`. Direct links such as `/classes` work on refresh.
+In [Vercel New Project](https://vercel.com/new), import `wgnadun/AG-Mathematics` with the root directory set to `.` and the framework preset set to **Other**. Leave the install, build and output overrides off. `vercel.ts` builds the frontend into the repository's root `dist/` directory. Direct links such as `/classes` work on refresh. GitHub Pages and Cloudflare continue to use `frontend/dist`.
 
 The default deployment uses the sample catalogue with accounts, payments and messaging disabled. No environment variables are needed for this preview.
 
